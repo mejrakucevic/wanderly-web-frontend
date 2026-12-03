@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { EntryFormSheet, VISIBILITY } from '../components/entry-form';
+import { Alert, Button, DataStatus, Icon, IconButton, Screen } from '../components/ui';
+import { api, errorMessage } from '../lib/api';
+import { useAuth } from '../lib/auth';
+import { formatDate } from '../lib/format';
+import { useApi } from '../lib/hooks';
+import type { DiaryEntry, Trip } from '../lib/types';
+
+export function EntryPage() {
+  const { id = '' } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const entry = useApi<DiaryEntry>(`/diary-entries/${id}`);
+  const trip = useApi<Trip>(entry.data ? `/trips/${entry.data.trip_id}` : null);
+  const [editing, setEditing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  if (!entry.data) return <Screen back="/diary" title="Diary entry"><DataStatus loading={entry.loading} error={entry.error} onRetry={entry.reload} /></Screen>;
+  const e = entry.data;
+  const mine = e.user_id === user?.id;
+  const visibility = VISIBILITY.find((v) => v.value === e.visibility)!;
+
+  async function remove() {
+    if (!window.confirm(`Delete “${e.title}”? This can’t be undone.`)) return;
+    setDeleting(true);
+    try {
+      await api(`/diary-entries/${e.id}`, { method: 'DELETE' });
+      navigate('/diary', { replace: true });
+    } catch (cause) {
+      setError(errorMessage(cause));
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <Screen back="/diary" eyebrow={formatDate(e.entry_date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} title={e.title}
+      action={mine ? <IconButton icon="edit" label="Edit entry" onClick={() => setEditing(true)} /> : undefined}>
+      <div className="row-sm wrap small muted">
+        {trip.data ? <Link to={`/trips/${trip.data.id}?tab=diary`} className="pill" style={{ textDecoration: 'none' }}>{trip.data.title}</Link> : null}
+        <span className="row-sm" style={{ gap: 4 }}><Icon name={visibility.icon} size={16} /> {visibility.label}</span>
+      </div>
+      <article className="card pre-wrap" style={{ display: 'block', fontSize: 17, lineHeight: '28px', padding: 24 }}>
+        {e.content || <span className="muted">No text yet.</span>}
+      </article>
+      <Alert error>{error}</Alert>
+      {mine ? <Button variant="danger" icon="delete" loading={deleting} onClick={remove}>Delete entry</Button> : null}
+      {editing ? <EntryFormSheet trips={trip.data ? [trip.data] : []} entry={e} onClose={() => setEditing(false)} onSaved={entry.setData} /> : null}
+    </Screen>
+  );
+}

@@ -1,0 +1,75 @@
+# Wanderly web (frontend)
+
+The website for Wanderly: plan trips, split costs with friends and keep a travel diary. It looks like the Wanderly mobile app (same colors, cards and screens) and talks to the **Wanderly web backend** (`wanderly-backend`, Node + MongoDB).
+
+React 19, Vite and TypeScript, with no UI library.
+
+## Start
+
+You need the backend running on `http://localhost:3000` (see its README).
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+In development, Vite forwards every `/api` request to `http://localhost:3000`, so the browser sees one origin.
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Development server with hot reload |
+| `npm run build` | Type check and production build into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run typecheck` | Type check only |
+
+### Production
+
+Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend's address, e.g. `https://api.wanderly.example`. Add the site's address to the backend's `CORS_ORIGINS`.
+
+The site is a single-page app, so the host must serve `index.html` for every path (`/trips/...`, `/invite/...`, `/share/...`).
+
+## Pages
+
+| Path | Page |
+| --- | --- |
+| `/sign-in` | Log in or create an account |
+| `/trips` | My trips: search, Upcoming / Past / All, plan a new trip |
+| `/trips/:id` | A trip: cover, dates, budget bar, and four tabs (below) |
+| `/diary`, `/diary/:id` | All diary entries grouped by month; one entry |
+| `/profile` | Account, stats, change password, download my data, delete account |
+| `/invite/:token` | Join a trip from an invite link |
+| `/share/:token` | Public, read-only trip page (no sign-in) |
+
+The trip tabs:
+
+- **Plan:** stays, transport, activities, food and other. Each section has the same icons as the app.
+- **Spent:**
+  - Spending in any currency, converted into the trip currency with the day's rate. You can also type your own rate.
+  - Who paid, and how the cost is split: equally, by amounts or by percent.
+  - Balances, the suggested paybacks, and "Mark as paid".
+- **Diary:** your entries for the trip, and entries other members shared with the trip.
+- **People:**
+  - Everyone can see the members, and members can leave.
+  - The owner can also:
+    - change roles (can edit / can view);
+    - create invite links (one person, or a group link);
+    - create public links that show the plan and/or diary entries marked "Public".
+
+What you see depends on your role. Viewers get read-only forms, and only the owner can edit or delete the trip.
+
+## How it works
+
+- **Sign-in:**
+  - The backend returns a JWT, which is kept in `localStorage`.
+  - A `401` from the API signs you out.
+  - Sign out also revokes the token on the server.
+  - Changing your password returns a new token and signs out your other devices.
+- **Code:**
+
+  | Folder | Contents |
+  | --- | --- |
+  | `src/lib/` | API client (`api.ts`), auth context, the `useApi` hook, types, and date/money helpers (the same rules as the app) |
+  | `src/components/` | UI parts: Screen, Card, buttons, chips, segmented control, form sheet, trip cover, and the forms |
+  | `src/pages/` | One file per page; the trip tabs are in `pages/trip/` |
+- **Styles:** `src/styles.css` uses the app's palette as CSS variables, with light and dark mode following the system setting.
+- **Icons** are [Material Symbols Rounded](https://fonts.google.com/icons), the same names the app uses on the web. Only the icons the site needs are loaded: when you use a new icon, add its name to the sorted `icon_names` list in `index.html`.

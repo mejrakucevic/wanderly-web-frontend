@@ -1,0 +1,99 @@
+/** Shapes returned by the Wanderly web backend (wanderly-backend, MongoDB). */
+export type Role = 'owner' | 'editor' | 'viewer';
+export type User = { id: string; email: string };
+export type Session = { access_token: string; token_type: 'bearer'; expires_at: number };
+export type AuthResult = { user: User; session: Session };
+
+export type Trip = {
+  id: string;
+  user_id: string;
+  title: string;
+  destination: string;
+  start_date: string;
+  end_date: string;
+  description: string | null;
+  cover_image_path: string | null;
+  budget: number;
+  currency: string;
+  role: Role;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ActivityCategory = 'stay' | 'transport' | 'activity' | 'food' | 'other';
+export type Activity = {
+  id: string;
+  trip_id: string;
+  category: ActivityCategory;
+  title: string;
+  description: string | null;
+  activity_date: string;
+  end_date: string | null;
+  start_time: string | null;
+  cost: number | null;
+  icon: string | null;
+  sort_order: number;
+};
+
+export const EXPENSE_CATEGORIES = ['accommodation', 'transport', 'food', 'activities', 'other'] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+export type SplitType = 'equal' | 'exact' | 'percent';
+export type Share = { user_id: string; amount: number; amount_in_base: number; percent: number | null };
+export type Expense = {
+  id: string;
+  trip_id: string;
+  user_id: string;
+  title: string;
+  amount: number;
+  currency: string | null;
+  category: ExpenseCategory;
+  expense_date: string;
+  paid_by: string | null;
+  split_type: SplitType | null;
+  shares: Share[];
+  amount_in_base: number | null;
+  fx: { base: string; rate: number; rate_date: string; source: string } | null;
+  is_settlement: boolean;
+};
+export type Split =
+  | { type: 'equal'; user_ids: string[] }
+  | { type: 'exact'; shares: { user_id: string; amount: number }[] }
+  | { type: 'percent'; shares: { user_id: string; percent: number }[] };
+
+export type Balances = {
+  currency: string;
+  total_spent: number;
+  members: { user_id: string; email: string | null; paid: number; share: number; balance: number }[];
+  settle_up: { from_user_id: string; from_email: string | null; to_user_id: string; to_email: string | null; amount: number }[];
+};
+
+export type Visibility = 'private' | 'trip' | 'public';
+export type DiaryEntry = {
+  id: string;
+  trip_id: string;
+  user_id: string;
+  title: string;
+  content: string;
+  entry_date: string;
+  visibility: Visibility;
+  created_at: string;
+};
+
+export type Member = { user_id: string; email: string | null; role: Role; joined_at: string };
+export type Invite = { id: string; role: 'editor' | 'viewer'; max_uses: number | null; uses: number; expires_at: string; token?: string };
+export type InvitePreview = {
+  trip: { id: string; title: string; destination: string; start_date: string; end_date: string };
+  role: 'editor' | 'viewer';
+  expires_at: string;
+  already_member: boolean;
+};
+export type ShareLink = {
+  id: string; label: string | null; show_plan: boolean; show_diary: boolean;
+  expires_at: string | null; view_count: number; last_viewed_at: string | null; created_at: string; token?: string;
+};
+export type PublicTrip = {
+  trip: Pick<Trip, 'title' | 'destination' | 'start_date' | 'end_date' | 'description' | 'cover_image_path'>;
+  plan: Pick<Activity, 'category' | 'icon' | 'title' | 'description' | 'activity_date' | 'end_date' | 'start_time'>[] | null;
+  diary: Pick<DiaryEntry, 'title' | 'content' | 'entry_date'>[] | null;
+};
+export type Country = { id: string; country_code: string; status: 'visited' | 'wishlist'; visited_at: string | null };
