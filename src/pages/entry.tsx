@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EntryFormSheet, VISIBILITY } from '../components/entry-form';
+import { PlacesMap } from '../components/map';
 import { Alert, Button, DataStatus, Icon, IconButton, Screen } from '../components/ui';
 import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -45,6 +46,12 @@ export function EntryPage() {
       <article className="card pre-wrap" style={{ display: 'block', fontSize: 17, lineHeight: '28px', padding: 24 }}>
         {e.content || <span className="muted">No text yet.</span>}
       </article>
+      {e.place ? (
+        <section className="stack-sm">
+          <div className="row-sm small muted"><Icon name="location_on" size={16} /> <span><strong>{e.place.name}</strong>{e.place.address ? ` · ${e.place.address}` : ''}</span></div>
+          <PlacesMap pins={[{ id: e.id, lat: e.place.lat, lng: e.place.lng, title: e.place.name, detail: e.place.address ?? undefined, icon: 'menu_book' }]} height={220} />
+        </section>
+      ) : null}
       <Alert error>{error}</Alert>
       {mine ? <Button variant="danger" icon="delete" loading={deleting} onClick={remove}>Delete entry</Button> : null}
       {editing ? <EntryFormSheet trips={trip.data ? [trip.data] : []} entry={e} onClose={() => setEditing(false)} onSaved={entry.setData} /> : null}

@@ -2,13 +2,18 @@ import { useState, type FormEvent } from 'react';
 import { api, errorMessage } from '../lib/api';
 import { dateInTrip } from '../lib/format';
 import { planCategory } from '../lib/plan';
-import type { Activity, ActivityCategory, Trip } from '../lib/types';
+import type { Activity, ActivityCategory, Place, Trip } from '../lib/types';
+import { PlaceField } from './place-field';
 import { Alert, Button, ChipGroup, Sheet, TextArea, TextField } from './ui';
 
-type Props = { trip: Trip; category: ActivityCategory; item?: Activity; readOnly: boolean; onClose: () => void; onChanged: () => void };
+type Props = {
+  trip: Trip; category: ActivityCategory; item?: Activity; readOnly: boolean; onClose: () => void; onChanged: () => void;
+  /** Where the trip's other pins are, so place search ranks nearby results first. */
+  near?: { lat: number; lng: number } | null;
+};
 
 /** Add or edit a plan item (stay, transport, activity, food, other). */
-export function ActivityFormSheet({ trip, category: initialCategory, item, readOnly, onClose, onChanged }: Props) {
+export function ActivityFormSheet({ trip, category: initialCategory, item, readOnly, onClose, onChanged, near }: Props) {
   const category = planCategory(item?.category ?? initialCategory);
   const [title, setTitle] = useState(item?.title ?? '');
   const [icon, setIcon] = useState(item?.icon ?? category.icons[0].id);
@@ -17,6 +22,7 @@ export function ActivityFormSheet({ trip, category: initialCategory, item, readO
   const [time, setTime] = useState(item?.start_time?.slice(0, 5) ?? '');
   const [cost, setCost] = useState(item?.cost != null ? String(item.cost) : '');
   const [notes, setNotes] = useState(item?.description ?? '');
+  const [place, setPlace] = useState<Place | null>(item?.place ?? null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -34,7 +40,7 @@ export function ActivityFormSheet({ trip, category: initialCategory, item, readO
 
     const body = {
       title: title.trim(), icon, activity_date: date, end_date: category.endDateLabel && endDate ? endDate : null,
-      start_time: time || null, cost: price, description: notes.trim() || null,
+      start_time: time || null, cost: price, description: notes.trim() || null, place,
     };
     setBusy(true);
     setFailure(null);
@@ -69,6 +75,8 @@ export function ActivityFormSheet({ trip, category: initialCategory, item, readO
         <fieldset disabled={readOnly} className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
           <ChipGroup label="Icon" wrap options={category.icons.map((choice) => ({ value: choice.id, label: choice.label, icon: choice.symbol }))} value={icon} onChange={setIcon} />
           <TextField label="Name" placeholder={category.titlePlaceholder} value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={150} />
+          <PlaceField value={place} disabled={readOnly} near={near}
+            onChange={(next) => { setPlace(next); if (next && !title.trim()) setTitle(next.name.slice(0, 150)); }} />
           <div className="grid-2">
             <TextField label={category.dateLabel} type="date" value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
             {category.endDateLabel
