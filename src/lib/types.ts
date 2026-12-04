@@ -33,6 +33,7 @@ export type Activity = {
   cost: number | null;
   icon: string | null;
   sort_order: number;
+  place: Place | null;
 };
 
 export const EXPENSE_CATEGORIES = ['accommodation', 'transport', 'food', 'activities', 'other'] as const;
@@ -76,6 +77,7 @@ export type DiaryEntry = {
   content: string;
   entry_date: string;
   visibility: Visibility;
+  place: Place | null;
   created_at: string;
 };
 
@@ -93,7 +95,11 @@ export type ShareLink = {
 };
 export type PublicTrip = {
   trip: Pick<Trip, 'title' | 'destination' | 'start_date' | 'end_date' | 'description' | 'cover_image_path'>;
-  plan: Pick<Activity, 'category' | 'icon' | 'title' | 'description' | 'activity_date' | 'end_date' | 'start_time'>[] | null;
-  diary: Pick<DiaryEntry, 'title' | 'content' | 'entry_date'>[] | null;
+  plan: Pick<Activity, 'category' | 'icon' | 'title' | 'description' | 'activity_date' | 'end_date' | 'start_time' | 'place'>[] | null;
+  diary: Pick<DiaryEntry, 'title' | 'content' | 'entry_date' | 'place'>[] | null;
 };
 export type Country = { id: string; country_code: string; status: 'visited' | 'wishlist'; visited_at: string | null };
+
+/** A pinned place on a plan item or diary entry. */
+export type Place = { name: string; address?: string | null; lat: number; lng: number; country_code?: string | null; provider_id?: string | null };
+export type PlaceResult = Place & { provider_id: string; kind: string | null };

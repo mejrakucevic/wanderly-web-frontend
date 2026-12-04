@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { api, errorMessage } from '../lib/api';
 import { dateInTrip, todayISO } from '../lib/format';
-import type { DiaryEntry, Trip, Visibility } from '../lib/types';
+import type { DiaryEntry, Place, Trip, Visibility } from '../lib/types';
+import { PlaceField } from './place-field';
 import { Alert, Button, ChipGroup, Select, Sheet, TextArea, TextField } from './ui';
 
 export const VISIBILITY = [
@@ -25,6 +26,7 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
   const [date, setDate] = useState(entry?.entry_date ?? (selected ? dateInTrip(selected) : todayISO()));
   const [content, setContent] = useState(entry?.content ?? '');
   const [visibility, setVisibility] = useState<Visibility>(entry?.visibility ?? 'private');
+  const [place, setPlace] = useState<Place | null>(entry?.place ?? null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -37,7 +39,7 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
     if (!date) next.date = 'Choose a date.';
     setErrors(next);
     if (Object.keys(next).length) return;
-    const body = { title: title.trim(), entry_date: date, content, visibility };
+    const body = { title: title.trim(), entry_date: date, content, visibility, place };
     setBusy(true);
     setFailure(null);
     try {
@@ -63,6 +65,7 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
         ) : null}
         <TextField label="Title" placeholder="Sunset at Miradouro da Graça" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={150} />
         <TextField label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} error={errors.date} />
+        <PlaceField label="Where were you?" placeholder="Search a place" value={place} onChange={setPlace} />
         <TextArea label="Your story" placeholder="What happened? How did it feel?" value={content} onChange={(e) => setContent(e.target.value)} maxLength={50000} />
         <div className="stack-sm">
           <span className="small-bold">Who can read it</span>

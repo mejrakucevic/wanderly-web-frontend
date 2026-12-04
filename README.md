@@ -35,14 +35,17 @@ The site is a single-page app, so the host must serve `index.html` for every pat
 | `/sign-in` | Log in or create an account |
 | `/trips` | My trips: search, Upcoming / Past / All, plan a new trip |
 | `/trips/:id` | A trip: cover, dates, budget bar, and four tabs (below) |
-| `/diary`, `/diary/:id` | All diary entries grouped by month; one entry |
+| `/diary`, `/diary/:id` | All diary entries grouped by month; one entry, with its place on a map |
 | `/profile` | Account, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
 | `/share/:token` | Public, read-only trip page (no sign-in) |
 
 The trip tabs:
 
-- **Plan:** stays, transport, activities, food and other. Each section has the same icons as the app.
+- **Plan:**
+  - Stays, transport, activities, food and other. Each section has the same icons as the app.
+  - Each item can have a place, found with a search-as-you-type field.
+  - Items with a place are shown on a map above the plan. Clicking a pin shows what it is and highlights its row.
 - **Spent:**
   - Spending in any currency, converted into the trip currency with the day's rate. You can also type your own rate.
   - Who paid, and how the cost is split: equally, by amounts or by percent.
@@ -72,4 +75,8 @@ What you see depends on your role. Viewers get read-only forms, and only the own
   | `src/components/` | UI parts: Screen, Card, buttons, chips, segmented control, form sheet, trip cover, and the forms |
   | `src/pages/` | One file per page; the trip tabs are in `pages/trip/` |
 - **Styles:** `src/styles.css` uses the app's palette as CSS variables, with light and dark mode following the system setting.
+- **Map:**
+  - The map uses [Leaflet](https://leafletjs.com) with OpenStreetMap tiles.
+  - The public OSM tile servers are meant for light use, so a public site should use a tile provider. Set it with `VITE_MAP_TILES` and `VITE_MAP_ATTRIBUTION` (see `.env.example`).
+  - Place search goes through the backend (`/api/places/search`), which caches results.
 - **Icons** are [Material Symbols Rounded](https://fonts.google.com/icons), the same names the app uses on the web. Only the icons the site needs are loaded: when you use a new icon, add its name to the sorted `icon_names` list in `index.html`.

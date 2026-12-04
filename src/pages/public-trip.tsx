@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Card } from '../components/card';
+import { PlacesMap, type MapPin } from '../components/map';
 import { TripCover } from '../components/trip-cover';
 import { DataStatus, EmptyState, Icon, Screen, SectionHeader } from '../components/ui';
 import { formatDate, formatDateRange, tripCountdown } from '../lib/format';
@@ -32,11 +33,16 @@ export function PublicTripPage() {
 
 function SharedTrip({ data, token }: { data: PublicTrip; token: string }) {
   const { trip, plan, diary } = data;
+  const pins: MapPin[] = [
+    ...(plan ?? []).flatMap((item, index) => item.place ? [{ id: `plan-${index}`, lat: item.place.lat, lng: item.place.lng, title: item.title, detail: itemWhen(item, short), icon: planItemSymbol(item) }] : []),
+    ...(diary ?? []).flatMap((entry, index) => entry.place ? [{ id: `diary-${index}`, lat: entry.place.lat, lng: entry.place.lng, title: entry.title, detail: short(entry.entry_date), icon: 'menu_book' }] : []),
+  ];
   return (
     <Screen eyebrow={trip.destination} title={trip.title}>
       <TripCover id={token} destination={trip.destination} height={170} label={tripCountdown(trip)} />
       <div className="row-sm small muted"><Icon name="calendar_today" size={16} /> {formatDateRange(trip.start_date, trip.end_date)}</div>
       {trip.description ? <p className="muted pre-wrap">{trip.description}</p> : null}
+      {pins.length ? <PlacesMap pins={pins} height={300} /> : null}
 
       {plan && plan.length > 0 ? (
         <section className="stack">
@@ -57,6 +63,7 @@ function SharedTrip({ data, token }: { data: PublicTrip; token: string }) {
                       <div className="flex">
                         <div>{item.title}</div>
                         <div className="small primary-text">{itemWhen(item, short)}</div>
+                        {item.place && item.place.name !== item.title ? <div className="small muted">{item.place.name}</div> : null}
                         {item.description ? <div className="small muted pre-wrap">{item.description}</div> : null}
                       </div>
                     </div>
@@ -75,6 +82,7 @@ function SharedTrip({ data, token }: { data: PublicTrip; token: string }) {
             <Card key={index}>
               <span className="small primary-text">{formatDate(entry.entry_date, { weekday: 'long', day: 'numeric', month: 'long' })}</span>
               <h3 style={{ fontSize: 18 }}>{entry.title}</h3>
+              {entry.place ? <span className="small muted row-sm" style={{ gap: 2 }}><Icon name="location_on" size={14} />{entry.place.name}</span> : null}
               <p className="pre-wrap">{entry.content}</p>
             </Card>
           ))}
