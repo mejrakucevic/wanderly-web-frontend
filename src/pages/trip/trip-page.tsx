@@ -10,13 +10,15 @@ import { useApi } from '../../lib/hooks';
 import type { Activity, DiaryEntry, Expense, Member, Trip } from '../../lib/types';
 import { DiaryTab } from './diary-tab';
 import { ExpensesTab } from './expenses-tab';
+import { ListsTab } from './lists-tab';
 import { PeopleTab } from './people-tab';
 import { PlanTab } from './plan-tab';
 
-type Tab = 'plan' | 'expenses' | 'diary' | 'people';
+type Tab = 'plan' | 'expenses' | 'lists' | 'diary' | 'people';
 const TABS = [
   { value: 'plan', label: 'Plan' },
   { value: 'expenses', label: 'Spent' },
+  { value: 'lists', label: 'Lists' },
   { value: 'diary', label: 'Diary' },
   { value: 'people', label: 'People' },
 ] as const;
@@ -71,6 +73,7 @@ export function TripPage() {
       <Segmented segments={TABS} value={tab} onChange={(value) => setParams(value === 'plan' ? {} : { tab: value }, { replace: true })} />
       {tab === 'plan' ? <PlanTab trip={t} canEdit={canEdit} state={activities} /> : null}
       {tab === 'expenses' ? <ExpensesTab trip={t} canEdit={canEdit} me={user!.id} state={expenses} members={members.data ?? []} /> : null}
+      {tab === 'lists' ? <ListsTab trip={t} me={user!.id} members={members.data ?? []} /> : null}
       {tab === 'diary' ? <DiaryTab trip={t} me={user!.id} state={entries} members={members.data ?? []} /> : null}
       {tab === 'people' ? <PeopleTab trip={t} me={user!.id} state={members} onLeft={() => navigate('/trips')} /> : null}
 

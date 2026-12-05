@@ -6,14 +6,14 @@ React 19, Vite and TypeScript, with no UI library.
 
 ## Start
 
-You need the backend running on `http://localhost:3000` (see its README).
+You need the backend running on `http://localhost:3001` (see its README).
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-In development, Vite forwards every `/api` request to `http://localhost:3000`, so the browser sees one origin.
+In development, Vite forwards every `/api` request to `http://localhost:3001`, so the browser sees one origin.
 
 | Script | What it does |
 | --- | --- |
@@ -34,7 +34,7 @@ The site is a single-page app, so the host must serve `index.html` for every pat
 | --- | --- |
 | `/sign-in` | Log in or create an account |
 | `/trips` | My trips: search, Upcoming / Past / All, plan a new trip |
-| `/trips/:id` | A trip: cover, dates, budget bar, and four tabs (below) |
+| `/trips/:id` | A trip: cover, dates, budget bar, and five tabs (below) |
 | `/diary`, `/diary/:id` | All diary entries grouped by month; one entry, with its place on a map |
 | `/profile` | Account, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
@@ -50,6 +50,11 @@ The trip tabs:
   - Spending in any currency, converted into the trip currency with the day's rate. You can also type your own rate.
   - Who paid, and how the cost is split: equally, by amounts or by percent.
   - Balances, the suggested paybacks, and "Mark as paid".
+- **Lists:** packing and to-do lists.
+  - Start from templates (Essentials, Beach, City break, Winter and ski, Hiking and camping, Business trip, Before you go), which can be combined.
+  - Tick items off, add items, hide ticked items, or untick everything to pack for the way home.
+  - A shared list is for the whole trip. Click an item to change it or assign it to someone; a viewer can tick off items assigned to them.
+  - A personal list ("Only me") is visible only to you.
 - **Diary:** your entries for the trip, and entries other members shared with the trip.
 - **People:**
   - Everyone can see the members, and members can leave.

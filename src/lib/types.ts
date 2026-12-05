@@ -103,3 +103,33 @@ export type Country = { id: string; country_code: string; status: 'visited' | 'w
 /** A pinned place on a plan item or diary entry. */
 export type Place = { name: string; address?: string | null; lat: number; lng: number; country_code?: string | null; provider_id?: string | null };
 export type PlaceResult = Place & { provider_id: string; kind: string | null };
+
+/** A packing or to-do list of a trip. `personal` lists are only for their creator. */
+export type ChecklistItem = {
+  id: string;
+  text: string;
+  checked: boolean;
+  quantity: number;
+  category: string | null;
+  assigned_to: string | null;
+  checked_by: string | null;
+  checked_at: string | null;
+};
+export type Checklist = {
+  id: string;
+  trip_id: string;
+  user_id: string;
+  title: string;
+  kind: 'packing' | 'todo';
+  personal: boolean;
+  items: ChecklistItem[];
+  can_edit: boolean;
+  created_at: string;
+};
+export type ChecklistTemplate = {
+  id: string;
+  title: string;
+  kind: 'packing' | 'todo';
+  description: string;
+  items: { text: string; category: string; quantity?: number }[];
+};

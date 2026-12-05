@@ -240,3 +240,15 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .place-results li[aria-selected='true'] { background: var(--accent); }
 .place-chosen { display: flex; align-items: center; gap: var(--s3); border: 1px solid var(--border); border-radius: var(--r-small); padding: 8px 8px 8px 12px; background: var(--background); }
 .place-line { display: flex; align-items: center; gap: 2px; }
+
+/* Checklists */
+.checkbox { width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--border); background: var(--element); color: var(--on-primary);
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; padding: 0; }
+.checkbox:hover:not(:disabled) { border-color: var(--primary); }
+.checkbox.on { background: var(--primary); border-color: var(--primary); }
+.checkbox:disabled { cursor: default; opacity: .6; }
+.item-text { background: none; border: 0; padding: 4px 0; text-align: left; cursor: pointer; color: inherit; font-size: 16px; }
+.item-text:disabled { cursor: default; }
+.item-text .done { text-decoration: line-through; color: var(--text-secondary); }
+.checklist-row + .checklist-row { border-top: 1px solid var(--border); }
+.segment { padding: 0 4px; }
