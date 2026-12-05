@@ -98,7 +98,7 @@ export type PublicTrip = {
   plan: Pick<Activity, 'category' | 'icon' | 'title' | 'description' | 'activity_date' | 'end_date' | 'start_time' | 'place'>[] | null;
   diary: Pick<DiaryEntry, 'title' | 'content' | 'entry_date' | 'place'>[] | null;
 };
-export type Country = { id: string; country_code: string; status: 'visited' | 'wishlist'; visited_at: string | null };
+export type Country = { id: string; country_code: string; status: 'visited' | 'wishlist'; visited_at: string | null; created_at?: string };
 
 /** A pinned place on a plan item or diary entry. */
 export type Place = { name: string; address?: string | null; lat: number; lng: number; country_code?: string | null; provider_id?: string | null };

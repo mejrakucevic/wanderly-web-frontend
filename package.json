@@ -11,15 +11,21 @@
   },
   "dependencies": {
     "@fontsource-variable/spline-sans": "^5.3.0",
+    "country-flag-emoji-polyfill": "^0.1.10",
+    "i18n-iso-countries": "^7.14.0",
     "leaflet": "^1.9.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-router-dom": "^7.18.7"
+    "react-router-dom": "^7.18.7",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   },
   "devDependencies": {
+    "@types/geojson": "^7946.0.16",
     "@types/leaflet": "^1.9.23",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^6.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"

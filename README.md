@@ -1,6 +1,6 @@
 # Wanderly web (frontend)
 
-The website for Wanderly: plan trips, split costs with friends and keep a travel diary. It looks like the Wanderly mobile app (same colors, cards and screens) and talks to the **Wanderly web backend** (`wanderly-backend`, Node + MongoDB).
+The website for Wanderly: plan trips, split costs with friends and keep a travel diary. It looks like the Wanderly mobile app: the same purple colors (always the app's dark theme), cards and screens. It talks to the **Wanderly web backend** (`wanderly-backend`, Node + MongoDB).
 
 React 19, Vite and TypeScript, with no UI library.
 
@@ -33,6 +33,8 @@ The site is a single-page app, so the host must serve `index.html` for every pat
 | Path | Page |
 | --- | --- |
 | `/sign-in` | Log in or create an account |
+| `/map` | Home after signing in: a world map of my countries. Click a country, or search for it, to mark it "Been there" or "Want to go" |
+| `/passport` | How much of the world I've seen: countries out of 195, percent of the world, progress per continent, my countries and wishlist |
 | `/trips` | My trips: search, Upcoming / Past / All, plan a new trip |
 | `/trips/:id` | A trip: cover, dates, budget bar, and five tabs (below) |
 | `/diary`, `/diary/:id` | All diary entries grouped by month; one entry, with its place on a map |
@@ -85,3 +87,9 @@ What you see depends on your role. Viewers get read-only forms, and only the own
   - The public OSM tile servers are meant for light use, so a public site should use a tile provider. Set it with `VITE_MAP_TILES` and `VITE_MAP_ATTRIBUTION` (see `.env.example`).
   - Place search goes through the backend (`/api/places/search`), which caches results.
 - **Icons** are [Material Symbols Rounded](https://fonts.google.com/icons), the same names the app uses on the web. Only the icons the site needs are loaded: when you use a new icon, add its name to the sorted `icon_names` list in `index.html`.
+
+### World map and Passport
+
+- **Country shapes** come from [Natural Earth](https://www.naturalearthdata.com) through the `world-atlas` package (public domain), drawn with Leaflet without map tiles. They load only when a map is opened.
+- **Counting:** the countries counted towards "of 195", and their continents, are the same lists the mobile app uses (`src/lib/countries.ts`). Territories such as Greenland can be marked too, but they are not counted.
+- **Flag emojis:** Windows shows them as two letters, so on Windows a small flag font loads from `public/fonts/TwemojiCountryFlags.woff2` (Twemoji, CC-BY 4.0, via `country-flag-emoji-polyfill`).

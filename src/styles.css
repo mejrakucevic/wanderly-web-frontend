@@ -1,46 +1,32 @@
-/* Same palette, radii and spacing as the Wanderly app (src/constants/theme.ts there). */
+/* The Wanderly app's purple palette (its dark theme, src/constants/theme.ts there), used always. */
 :root {
-  --text: #2D193D;
-  --background: #FFFBF5;
-  --element: #FFFFFF;
-  --selected: #EDE5FF;
-  --text-secondary: #706479;
-  --primary: #7C3AED;
-  --on-primary: #FFFFFF;
-  --border: #E9E0EE;
-  --accent: #F1E9FF;
-  --danger: #B42336;
-  --wishlist: #E8956B;
-  --shadow: rgba(45, 25, 61, 0.15);
+  --text: #FFF7FF;
+  --background: #1D1326;
+  --element: #2B1D36;
+  --selected: #423055;
+  --text-secondary: #C4B4D0;
+  --primary: #C4A0FF;
+  --on-primary: #27113E;
+  --border: #493552;
+  --accent: #352146;
+  --danger: #FFB4BE;
+  --wishlist: #F4B38E;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --land: #3A2A48; /* countries not on my lists */
+  --ocean: #160E1D;
 
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 64px;
   --r-small: 12px; --r-card: 24px; --r-pill: 999px;
   --max: 800px;
 
-  color-scheme: light dark;
-  font-family: 'Spline Sans Variable', Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  color-scheme: dark;
+  /* "Twemoji Country Flags" only covers flag emojis, and only loads on browsers without them (Windows). */
+  font-family: 'Twemoji Country Flags', 'Spline Sans Variable', Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
   font-size: 16px;
   line-height: 24px;
   color: var(--text);
   background: var(--background);
   -webkit-font-smoothing: antialiased;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #FFF7FF;
-    --background: #1D1326;
-    --element: #2B1D36;
-    --selected: #423055;
-    --text-secondary: #C4B4D0;
-    --primary: #C4A0FF;
-    --on-primary: #27113E;
-    --border: #493552;
-    --accent: #352146;
-    --danger: #FFB4BE;
-    --wishlist: #F4B38E;
-    --shadow: rgba(0, 0, 0, 0.4);
-  }
 }
 
 * { box-sizing: border-box; }
@@ -192,8 +178,7 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .tile { border-radius: 16px; padding: var(--s2) var(--s3); min-width: 96px; background: var(--accent); }
 .avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; flex-shrink: 0; text-transform: uppercase; }
 .pill { display: inline-flex; align-items: center; border-radius: var(--r-pill); padding: 2px 10px; font-size: 12px; font-weight: 700; background: var(--accent); color: var(--primary); text-transform: capitalize; }
-.amount-pos { color: #2E7D4F; }
-@media (prefers-color-scheme: dark) { .amount-pos { color: #8FD9A8; } }
+.amount-pos { color: #8FD9A8; }
 .code { font-family: ui-monospace, Consolas, monospace; font-size: 13px; word-break: break-all; background: var(--background); border: 1px solid var(--border); border-radius: var(--r-small); padding: var(--s2) 12px; }
 
 /* Diary entry card */
@@ -252,3 +237,58 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .item-text .done { text-decoration: line-through; color: var(--text-secondary); }
 .checklist-row + .checklist-row { border-top: 1px solid var(--border); }
 .segment { padding: 0 4px; }
+
+/* Street maps (trip plan): darken the light OpenStreetMap tiles to fit the purple theme. */
+.map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.6); }
+
+/* World map of countries */
+.world-map-wrap { position: relative; width: 100%; }
+.world-map { width: 100%; height: 100%; background: var(--ocean); border-radius: inherit; }
+.world-map .leaflet-container, .world-map.leaflet-container { background: var(--ocean); font-family: inherit; }
+.world-map path.leaflet-interactive { transition: fill .15s; }
+.world-map path.leaflet-interactive:hover { filter: brightness(1.25); }
+.map-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--primary); pointer-events: none; }
+.leaflet-tooltip.country-tooltip { background: var(--element); color: var(--text); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 2px 8px var(--shadow); font-weight: 600; }
+.leaflet-tooltip.country-tooltip::before { display: none; }
+.leaflet-control-zoom a { background: var(--element) !important; color: var(--text) !important; border-color: var(--border) !important; }
+.leaflet-control-attribution { background: rgba(29, 19, 38, 0.8) !important; color: var(--text-secondary) !important; }
+.leaflet-control-attribution a { color: var(--primary) !important; }
+.flag { font-size: 20px; line-height: 1; }
+.flag.big { font-size: 34px; }
+
+/* Map page: the map fills the screen under the navigation; panels float on top. */
+.map-page { position: relative; height: calc(100vh - 64px - env(safe-area-inset-bottom)); }
+.map-page .world-map-wrap { position: absolute; inset: 0; }
+@media (min-width: 860px) { .map-page { height: calc(100vh - 57px); } }
+.map-top { position: absolute; top: var(--s3); left: var(--s3); right: var(--s3); z-index: 500; display: flex; gap: var(--s2); flex-wrap: wrap; align-items: flex-start; pointer-events: none; }
+.map-top > * { pointer-events: auto; }
+.map-top .place-search { flex: 1 1 260px; max-width: 420px; }
+.map-search { box-shadow: 0 4px 16px var(--shadow); }
+.map-stats { display: flex; gap: var(--s3); align-items: center; flex-wrap: wrap; background: var(--element); border: 1px solid var(--border); border-radius: var(--r-pill);
+  padding: 10px var(--s3); color: var(--text); text-decoration: none; font-size: 14px; box-shadow: 0 4px 16px var(--shadow); }
+.map-stats strong { color: var(--primary); font-size: 16px; }
+.legend { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.visited { background: var(--primary); }
+.dot.wishlist { background: var(--wishlist); }
+.map-bottom { position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s3); z-index: 500; max-width: 520px; margin: 0 auto; }
+.country-panel { background: var(--element); border: 1px solid var(--border); border-radius: var(--r-card); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3);
+  box-shadow: 0 -4px 24px var(--shadow); animation: up .18s ease-out; max-height: 60%; overflow-y: auto; }
+.country-panel h2 { font-size: 24px; line-height: 30px; }
+.btn.wish-on { background: var(--wishlist); border-color: var(--wishlist); color: #2D193D; }
+.trip-link { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) 12px; border-radius: var(--r-small); background: var(--accent); color: var(--text); text-decoration: none; }
+.trip-link:hover { outline: 1px solid var(--primary); }
+
+/* Passport */
+.passport-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.passport-numbers > div { display: flex; flex-direction: column; gap: 2px; }
+.big-number { font-size: 56px; line-height: 60px; font-weight: 800; color: var(--primary); letter-spacing: -1px; }
+.big-number span { font-size: 28px; color: var(--text-secondary); font-weight: 700; }
+.continent-row { display: flex; align-items: center; gap: var(--s3); }
+.continent-name { width: 120px; flex-shrink: 0; }
+.continent-count { width: 48px; text-align: right; }
+.continent-percent { width: 40px; text-align: right; }
+@media (max-width: 520px) { .big-number { font-size: 44px; line-height: 48px; } .continent-name { width: 92px; font-size: 14px; } }
+
+@media (max-width: 640px) { .world-map .leaflet-control-zoom { display: none; } }
+.map-page .leaflet-bottom.leaflet-right { margin-bottom: 4px; }

@@ -17,7 +17,7 @@ export function SignInPage() {
 
   useEffect(() => { document.title = 'Sign in · Wanderly'; }, []);
   // After signing in, go back to the page that asked for it (e.g. an invite link).
-  const from = (location.state as { from?: string } | null)?.from ?? '/trips';
+  const from = (location.state as { from?: string } | null)?.from ?? '/map';
   if (user) return <Navigate to={from} replace />;
 
   async function submit(event: FormEvent) {
