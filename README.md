@@ -103,7 +103,7 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 - **Passport:**
   - **Opening:** each time it opens, a purple cover (gold frame, crest, "PASSPORT") swings open around its left edge like a book (900 ms after 250 ms). Then the sections slide up one by one and the progress bars fill.
   - **Data page:** a purple band with "WANDERLY · PASSPORT" and a short ID, your photo or initial in a gold frame, name, email, "Traveller since" (read from the account ID), the counts, and two machine-readable lines.
-  - **Stamps:** one per visited country, three per row. Each has an ink color per continent, and a tilt (−8°…8°) and round/square shape that come from a hash of the country code, so they never change. Stamps are pressed on one by one, and clicking one opens the country on the map ().
+  - **Stamps:** one per visited country, three per row. Each has an ink color per continent, and a tilt (−8°…8°) and round/square shape that come from a hash of the country code, so they never change. Stamps are pressed on one by one, and clicking one opens the country on the map (`/map?country=JP`).
   - **Share:** shares "I've been to X of 195 countries (Y% of the world) 🌍 Tracked with Wanderly.", or copies it where sharing is not available.
   - **Reduce motion:** no cover and no animations.
 
