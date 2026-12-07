@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { CountryPanel } from '../components/country-panel';
 import { CountrySearch } from '../components/country-search';
 import { TripFormSheet } from '../components/trip-form';
@@ -14,8 +14,11 @@ export function MapPage() {
   const navigate = useNavigate();
   const countries = useCountries();
   const trips = useApi<Trip[]>('/trips?limit=100');
-  const [selected, setSelected] = useState<string | null>(null);
-  const [focus, setFocus] = useState<string | null>(null);
+  // /map?country=PT opens that country (e.g. from a passport stamp).
+  const [params] = useSearchParams();
+  const fromLink = /^[A-Z]{2}$/.test(params.get('country') ?? '') ? params.get('country') : null;
+  const [selected, setSelected] = useState<string | null>(fromLink);
+  const [focus, setFocus] = useState<string | null>(fromLink);
   const [planning, setPlanning] = useState<string | null>(null);
   useEffect(() => { document.title = 'My world · Wanderly'; }, []);
 

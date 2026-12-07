@@ -42,7 +42,7 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | --- | --- |
 | `/sign-in` | Log in or create an account |
 | `/map` | Home after signing in: a world map of my countries with a legend ("N visited · N want to go"). Click a country, or search for it, to open its panel (below) |
-| `/passport` | How much of the world I've seen: countries out of 195, percent of the world, progress per continent, my countries and wishlist |
+| `/passport` | My travel passport (below): data page, world map, totals, stamps, my countries and continents, and Share |
 | `/explore` | Explore destinations (being ported from the app) |
 | `/trips` | My trips: search, Upcoming / Past / All, plan a new trip. The second segment, `/trips?view=diary`, is the diary |
 | `/friends` | People you share trips with (being ported from the app) |
@@ -99,6 +99,13 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 - **Icons** are [Material Symbols Rounded](https://fonts.google.com/icons), the same names the app uses on the web. Only the icons the site needs are loaded: when you use a new icon, add its name to the sorted `icon_names` list in `index.html`.
 
 ### World map and Passport
+
+- **Passport:**
+  - **Opening:** each time it opens, a purple cover (gold frame, crest, "PASSPORT") swings open around its left edge like a book (900 ms after 250 ms). Then the sections slide up one by one and the progress bars fill.
+  - **Data page:** a purple band with "WANDERLY · PASSPORT" and a short ID, your photo or initial in a gold frame, name, email, "Traveller since" (read from the account ID), the counts, and two machine-readable lines.
+  - **Stamps:** one per visited country, three per row. Each has an ink color per continent, and a tilt (−8°…8°) and round/square shape that come from a hash of the country code, so they never change. Stamps are pressed on one by one, and clicking one opens the country on the map ().
+  - **Share:** shares "I've been to X of 195 countries (Y% of the world) 🌍 Tracked with Wanderly.", or copies it where sharing is not available.
+  - **Reduce motion:** no cover and no animations.
 
 - **Country panel** (same order as the app): flag, name and continent; a big orange **Visited** button whose ⋯ offers "Move to Want to go" and "Remove from my countries"; **Want to go** (tap again to remove); "Explore {country}"; your trips there; and "Plan a trip to {country}", which opens the new-trip form with the destination filled in.
 

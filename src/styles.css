@@ -359,3 +359,72 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
   color: var(--primary); font-weight: 700; font-size: 14px; cursor: pointer; text-align: left; }
 .dashed-button:hover { border-color: var(--primary); }
 .caps { text-transform: uppercase; letter-spacing: 1px; }
+
+/* Passport: the cover swings open around its left edge like a book (900 ms after 250 ms). */
+.passport-page { position: relative; }
+.passport-cover-layer { position: fixed; inset: 0; z-index: 1500; display: flex; align-items: center; justify-content: center; pointer-events: none;
+  perspective: 1400px; animation: cover-backdrop 1150ms linear forwards; background: var(--background); }
+.passport-cover { width: min(64vw, 280px); aspect-ratio: 0.7; border-radius: 16px; padding: 14px; background: var(--passport); position: relative; overflow: hidden;
+  transform-origin: left center; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55); animation: cover-open 900ms cubic-bezier(.65, 0, .35, 1) 250ms forwards; }
+.passport-spine { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: rgba(0, 0, 0, 0.28); }
+.passport-frame { height: 100%; border: 1.5px solid var(--gold); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; color: var(--gold); }
+.passport-small { font-size: 11px; font-weight: 700; letter-spacing: 3px; }
+.passport-title { font-size: 22px; font-weight: 800; letter-spacing: 4px; }
+.passport-crest { width: 108px; height: 108px; border-radius: 50%; border: 2px solid var(--gold); display: flex; align-items: center; justify-content: center; }
+.passport-crest > div { width: 90px; height: 90px; border-radius: 50%; border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; }
+.passport-chip { width: 30px; height: 20px; border-radius: 4px; border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; }
+.passport-chip i { width: 14px; height: 1.5px; background: var(--gold); }
+@keyframes cover-open { 0% { transform: rotateY(0); opacity: 1; } 70% { opacity: 1; } 100% { transform: rotateY(-165deg); opacity: 0; } }
+@keyframes cover-backdrop { 0%, 22% { background: var(--background); } 90%, 100% { background: transparent; } }
+
+/* Sections slide up one by one; progress bars fill from empty. */
+.appear { animation: up .45s var(--ease) both; }
+.fill-in .progress > div { transform-origin: left center; animation: fill 900ms var(--ease) 700ms both; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.visited-bar .progress > div { background: var(--visited); }
+.big-number.visited { color: var(--visited); }
+.wish-tile { border: 0; cursor: pointer; color: var(--text); font: inherit; }
+.more-countries summary { cursor: pointer; padding: 4px 0; }
+
+/* Data page */
+.identity-page { background: var(--element); border: 1px solid var(--border); border-radius: var(--r-card); overflow: hidden; display: flex; flex-direction: column; gap: var(--s3); padding-bottom: var(--s3); }
+.identity-band { display: flex; justify-content: space-between; padding: 10px var(--s4); background: var(--passport); color: var(--gold); font-size: 11px; font-weight: 800; letter-spacing: 2px; }
+.identity-row { display: flex; gap: var(--s3); padding: 0 var(--s4); }
+.identity-photo { width: 100px; height: 100px; border-radius: 50%; border: 2px solid var(--gold); padding: 2px; flex-shrink: 0; overflow: hidden; }
+.identity-photo img, .identity-initial { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.identity-initial { display: flex; align-items: center; justify-content: center; background: var(--primary); color: var(--on-primary); font-size: 40px; font-weight: 800; }
+.identity-fields { flex: 1; min-width: 0; margin: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.identity-fields dt { font-size: 10px; line-height: 14px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-secondary); }
+.identity-fields dd { margin: 0; font-weight: 700; }
+.identity-counts { display: flex; gap: var(--s4); }
+.identity-count dd { font-size: 22px; line-height: 28px; }
+.identity-count.visited dd { color: var(--visited); }
+.identity-count.primary dd { color: var(--primary); }
+.identity-mrz { margin: 0 var(--s3); border-radius: var(--r-small); padding: var(--s2) var(--s3); background: var(--background); color: var(--text-secondary);
+  font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 18px; letter-spacing: 1px; overflow: hidden; white-space: nowrap; }
+
+/* Stamps: three per row, pressed on one by one (from 1.7x and transparent, in 260 ms). */
+.stamps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 0; }
+.stamp-cell { display: flex; justify-content: center; padding: 6px 0; background: none; border: 0; cursor: pointer; }
+.stamp { --ink: #C7B8DA; --tilt: 0deg; width: 100px; height: 100px; border: 2.5px solid var(--ink); color: var(--ink); position: relative; padding: 10px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; opacity: .92; transform: rotate(var(--tilt));
+  animation: stamp-press 260ms cubic-bezier(.2, .7, .2, 1) both; }
+.stamp::before { content: ''; position: absolute; inset: 4px; border: 1px dashed var(--ink); border-radius: inherit; }
+.stamp.round { border-radius: 50%; }
+.stamp.square { border-radius: 14px; }
+.stamp.square::before { border-radius: 10px; }
+.stamp-cell:hover .stamp { opacity: 1; filter: brightness(1.15); }
+.stamp-code { font-size: 18px; line-height: 20px; font-weight: 900; letter-spacing: 2px; }
+.stamp-flag { font-size: 20px; line-height: 24px; }
+.stamp-name { font-size: 9px; line-height: 12px; font-weight: 800; letter-spacing: 1px; max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stamp-date { font-size: 8px; line-height: 10px; font-weight: 700; letter-spacing: .5px; max-width: 72px; overflow: hidden; white-space: nowrap; }
+@keyframes stamp-press { from { opacity: 0; transform: scale(1.7) rotate(var(--tilt)); } to { opacity: .92; transform: scale(1) rotate(var(--tilt)); } }
+@media (max-width: 420px) { .stamp { width: 92px; height: 92px; } }
+@media (max-width: 480px) {
+  .identity-row { padding: 0 var(--s3); gap: 12px; }
+  .identity-photo { width: 76px; height: 76px; }
+  .identity-initial { font-size: 30px; }
+  .identity-counts { gap: 12px; }
+  .identity-count dd { font-size: 20px; }
+  .identity-fields dt { letter-spacing: 1px; }
+}
