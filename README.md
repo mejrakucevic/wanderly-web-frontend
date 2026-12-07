@@ -48,7 +48,7 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | `/friends` | People you share trips with (being ported from the app) |
 | `/trips/:id` | A trip: cover, dates, budget bar, and five tabs (below) |
 | `/diary/:id` | One diary entry, with its place on a map (`/diary` opens the Diary segment of Trips) |
-| `/profile` | Account, stats, change password, download my data, delete account |
+| `/profile` | Account, profile photo, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
 | `/share/:token` | Public, read-only trip page (no sign-in) |
 
@@ -97,6 +97,10 @@ What you see depends on your role. Viewers get read-only forms, and only the own
   - The public OSM tile servers are meant for light use, so a public site should use a tile provider. Set it with `VITE_MAP_TILES` and `VITE_MAP_ATTRIBUTION` (see `.env.example`).
   - Place search goes through the backend (`/api/places/search`), which caches results.
 - **Icons** are [Material Symbols Rounded](https://fonts.google.com/icons), the same names the app uses on the web. Only the icons the site needs are loaded: when you use a new icon, add its name to the sorted `icon_names` list in `index.html`.
+
+### Profile photo
+
+On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
 
 ### World map and Passport
 

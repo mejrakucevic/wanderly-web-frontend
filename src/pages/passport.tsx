@@ -5,10 +5,11 @@ import { CountryStamp } from '../components/passport/country-stamp';
 import { IdentityPage } from '../components/passport/identity-page';
 import { PassportCover } from '../components/passport/passport-cover';
 import { DataStatus, EmptyState, Icon, IconButton, ProgressBar, Screen, SectionHeader } from '../components/ui';
+import { UserAvatar } from '../components/user-avatar';
 import { WorldMap } from '../components/world-map';
 import { useAuth } from '../lib/auth';
 import { continentProgress, countryFlag, countryName, isCountedCountry, WORLD_COUNTRY_COUNT } from '../lib/countries';
-import { useApi } from '../lib/hooks';
+import { useProfile } from '../lib/profile-store';
 import type { Country } from '../lib/types';
 import { useCountries } from '../lib/use-countries';
 
@@ -16,14 +17,12 @@ import { useCountries } from '../lib/use-countries';
 const CONTENT_DELAY = 450;
 const PREVIEW_COUNT = 5;
 
-type Profile = { full_name: string | null; username: string | null } | null;
-
 /** My travel passport: data page, world map, totals, stamps, countries and continents. */
 export function PassportPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const countries = useCountries();
-  const profile = useApi<Profile>('/profile');
+  const { profile } = useProfile();
   const [shared, setShared] = useState<string | null>(null);
 
   const visited = countries.countries.filter((c) => c.status === 'visited' && isCountedCountry(c.country_code));
@@ -61,8 +60,8 @@ export function PassportPage() {
         <DataStatus loading={countries.loading && !countries.data} error={countries.error} onRetry={countries.reload} />
 
         {appear(
-          <IdentityPage userId={user?.id ?? ''} email={user?.email ?? ''} name={profile.data?.full_name || profile.data?.username || null}
-            countries={visited.length} cities={0} continents={continentsSeen} />,
+          <IdentityPage userId={user?.id ?? ''} email={user?.email ?? ''} name={profile?.full_name || profile?.username || null}
+            countries={visited.length} cities={0} continents={continentsSeen} avatar={<UserAvatar className="identity-avatar" />} />,
         )}
 
         {appear(
