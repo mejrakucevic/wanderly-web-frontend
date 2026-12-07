@@ -41,7 +41,7 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | Path | Page |
 | --- | --- |
 | `/sign-in` | Log in or create an account |
-| `/map` | Home after signing in: a world map of my countries. Click a country, or search for it, to mark it "Been there" or "Want to go" |
+| `/map` | Home after signing in: a world map of my countries with a legend ("N visited · N want to go"). Click a country, or search for it, to open its panel (below) |
 | `/passport` | How much of the world I've seen: countries out of 195, percent of the world, progress per continent, my countries and wishlist |
 | `/explore` | Explore destinations (being ported from the app) |
 | `/trips` | My trips: search, Upcoming / Past / All, plan a new trip. The second segment, `/trips?view=diary`, is the diary |
@@ -99,6 +99,8 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 - **Icons** are [Material Symbols Rounded](https://fonts.google.com/icons), the same names the app uses on the web. Only the icons the site needs are loaded: when you use a new icon, add its name to the sorted `icon_names` list in `index.html`.
 
 ### World map and Passport
+
+- **Country panel** (same order as the app): flag, name and continent; a big orange **Visited** button whose ⋯ offers "Move to Want to go" and "Remove from my countries"; **Want to go** (tap again to remove); "Explore {country}"; your trips there; and "Plan a trip to {country}", which opens the new-trip form with the destination filled in.
 
 - **Country shapes** come from [Natural Earth](https://www.naturalearthdata.com) through the `world-atlas` package (public domain), drawn with Leaflet without map tiles. They load only when a map is opened.
 - **Counting:** the countries counted towards "of 195", and their continents, are the same lists the mobile app uses (`src/lib/countries.ts`). Territories such as Greenland can be marked too, but they are not counted.

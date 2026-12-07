@@ -49,6 +49,7 @@ export function App() {
         <Route path="/map" element={<MapPage />} />
         <Route path="/passport" element={<PassportPage />} />
         <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/explore/countries/:code" element={<ExplorePage />} />
         <Route path="/trips" element={<TripsSection />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/trips/:id" element={<TripPage />} />
