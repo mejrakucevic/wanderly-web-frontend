@@ -21,12 +21,20 @@ In development, Vite forwards every `/api` request to `http://localhost:3001`, s
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Type check only |
+| `npm run lint` | ESLint, including the React hooks rules |
+| `npm test` | Unit tests (Vitest) for the logic in `src/lib` |
 
 ### Production
 
 Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend's address, e.g. `https://api.wanderly.example`. Add the site's address to the backend's `CORS_ORIGINS`.
 
 The site is a single-page app, so the host must serve `index.html` for every path (`/trips/...`, `/invite/...`, `/share/...`).
+
+## Navigation
+
+The main sections are **Map · Passport · Explore · Trips · Friends**, the same as in the app. On phones they are in a floating bar at the bottom; on wide screens they are in the top bar. A highlight slides to the selected one. **Profile** opens from the round avatar at the top left.
+
+Motion is calm and short: panels fade up in about 220 ms, and list cards appear one after another (60 ms apart). With the system setting "reduce motion", nothing moves.
 
 ## Pages
 
@@ -35,9 +43,11 @@ The site is a single-page app, so the host must serve `index.html` for every pat
 | `/sign-in` | Log in or create an account |
 | `/map` | Home after signing in: a world map of my countries. Click a country, or search for it, to mark it "Been there" or "Want to go" |
 | `/passport` | How much of the world I've seen: countries out of 195, percent of the world, progress per continent, my countries and wishlist |
-| `/trips` | My trips: search, Upcoming / Past / All, plan a new trip |
+| `/explore` | Explore destinations (being ported from the app) |
+| `/trips` | My trips: search, Upcoming / Past / All, plan a new trip. The second segment, `/trips?view=diary`, is the diary |
+| `/friends` | People you share trips with (being ported from the app) |
 | `/trips/:id` | A trip: cover, dates, budget bar, and five tabs (below) |
-| `/diary`, `/diary/:id` | All diary entries grouped by month; one entry, with its place on a map |
+| `/diary/:id` | One diary entry, with its place on a map (`/diary` opens the Diary segment of Trips) |
 | `/profile` | Account, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
 | `/share/:token` | Public, read-only trip page (no sign-in) |

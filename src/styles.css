@@ -1,19 +1,25 @@
-/* The Wanderly app's purple palette (its dark theme, src/constants/theme.ts there), used always. */
+/* The Wanderly app's palette (src/constants/theme.ts there): always dark, purple surfaces, violet actions. */
 :root {
-  --text: #FFF7FF;
-  --background: #1D1326;
-  --element: #2B1D36;
-  --selected: #423055;
-  --text-secondary: #C4B4D0;
-  --primary: #C4A0FF;
-  --on-primary: #27113E;
-  --border: #493552;
-  --accent: #352146;
+  --text: #FBF7FF;
+  --background: #1A1026;
+  --element: #2A1A3D;
+  --selected: #4B2C73;
+  --text-secondary: #C7B8DA;
+  --primary: #A970FF;
+  --on-primary: #FFFFFF;
+  --border: #41305A;
+  --accent: #3A2358;
   --danger: #FFB4BE;
-  --wishlist: #F4B38E;
-  --shadow: rgba(0, 0, 0, 0.4);
-  --land: #3A2A48; /* countries not on my lists */
-  --ocean: #160E1D;
+  --bar: #140B1F; /* top bar and tab bar */
+  --visited: #F2994A; /* countries I've been to */
+  --on-visited: #2A1405;
+  --wishlist: #F59AC6; /* countries I want to visit */
+  --passport: #5B2E91;
+  --gold: #E8C77A;
+  --shadow: rgba(0, 0, 0, 0.45);
+  --land: #3A2A4E; /* countries not on my lists */
+  --ocean: #120A1B;
+  --ease: cubic-bezier(.2, .7, .2, 1); /* calm, no bounce */
 
   --s1: 4px; --s2: 8px; --s3: 16px; --s4: 24px; --s5: 32px; --s6: 64px;
   --r-small: 12px; --r-card: 24px; --r-pill: 999px;
@@ -201,11 +207,11 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Form sheet (modal), like the app's FormSheet */
 .sheet-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(29, 19, 38, 0.45); display: flex; align-items: flex-end; justify-content: center; }
 .sheet { width: 100%; max-width: 640px; max-height: 92vh; overflow-y: auto; background: var(--background); border-radius: var(--r-card) var(--r-card) 0 0;
-  padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); animation: up .18s ease-out; }
+  padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); animation: up .22s var(--ease); }
 .sheet-head { display: flex; align-items: center; gap: var(--s3); }
 .sheet-head h2 { flex: 1; font-size: 24px; line-height: 32px; }
 @media (min-width: 700px) { .sheet-backdrop { align-items: center; padding: var(--s4); } .sheet { border-radius: var(--r-card); } }
-@keyframes up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes up { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* Public page */
 .public-banner { text-align: center; padding: var(--s2); background: var(--accent); font-size: 14px; }
@@ -269,13 +275,13 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .map-stats strong { color: var(--primary); font-size: 16px; }
 .legend { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); }
 .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
-.dot.visited { background: var(--primary); }
+.dot.visited { background: var(--visited); }
 .dot.wishlist { background: var(--wishlist); }
 .map-bottom { position: absolute; left: var(--s3); right: var(--s3); bottom: var(--s3); z-index: 500; max-width: 520px; margin: 0 auto; }
 .country-panel { background: var(--element); border: 1px solid var(--border); border-radius: var(--r-card); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3);
-  box-shadow: 0 -4px 24px var(--shadow); animation: up .18s ease-out; max-height: 60%; overflow-y: auto; }
+  box-shadow: 0 -4px 24px var(--shadow); animation: up .22s var(--ease); max-height: 60%; overflow-y: auto; }
 .country-panel h2 { font-size: 24px; line-height: 30px; }
-.btn.wish-on { background: var(--wishlist); border-color: var(--wishlist); color: #2D193D; }
+.btn.wish-on { background: var(--wishlist); border-color: var(--wishlist); color: #2D1020; }
 .trip-link { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) 12px; border-radius: var(--r-small); background: var(--accent); color: var(--text); text-decoration: none; }
 .trip-link:hover { outline: 1px solid var(--primary); }
 
@@ -292,3 +298,41 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 
 @media (max-width: 640px) { .world-map .leaflet-control-zoom { display: none; } }
 .map-page .leaflet-bottom.leaflet-right { margin-bottom: 4px; }
+
+/* Top bar: your avatar (opens Profile), the name, and on wide screens the main navigation. */
+.topbar { position: sticky; top: 0; z-index: 600; display: flex; align-items: center; gap: var(--s3); padding: 10px var(--s3); background: var(--bar); border-bottom: 1px solid var(--border); }
+.brand { color: var(--primary); font-weight: 800; letter-spacing: 3px; font-size: 14px; }
+.avatar-button { width: 42px; height: 42px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 18px; text-decoration: none; flex-shrink: 0; overflow: hidden; border: 2px solid transparent; transition: transform .15s var(--ease); }
+.avatar-button:hover { transform: scale(1.05); }
+.avatar-button.active { border-color: var(--text); }
+.avatar-button img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Main navigation: a bar at the bottom on phones, in the top bar on wide screens. The pill slides to the selected tab. */
+.main-nav { position: fixed; left: var(--s2); right: var(--s2); bottom: calc(var(--s2) + env(safe-area-inset-bottom)); z-index: 600; }
+.main-nav-items { position: relative; display: flex; background: var(--bar); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 4px; box-shadow: 0 8px 24px var(--shadow); }
+.main-nav .tab { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; border-radius: var(--r-pill);
+  color: var(--text-secondary); text-decoration: none; font-size: 11px; font-weight: 700; border: 0; }
+.main-nav .tab.active { color: var(--on-primary); }
+.main-nav .tab:hover:not(.active) { color: var(--text); }
+.nav-pill { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: var(--r-pill); background: var(--primary); }
+.nav-pill.slide { transition: transform .28s var(--ease), width .28s var(--ease); }
+.screen { padding-bottom: 112px; }
+@media (min-width: 860px) {
+  .topbar { padding: 10px var(--s4); }
+  .main-nav { position: static; margin-left: auto; }
+  .main-nav-items { box-shadow: none; }
+  .main-nav .tab { flex-direction: row; gap: 6px; padding: 8px 16px; font-size: 14px; }
+  .screen { padding-bottom: var(--s6); }
+}
+/* The map fills what the bars leave free. */
+.map-page { height: calc(100vh - 63px); }
+@media (max-width: 859px) { .map-page { height: calc(100vh - 63px); } .map-page .map-bottom { bottom: 96px; } .map-page .leaflet-bottom { bottom: 88px; } }
+
+/* List cards appear one after another (60 ms apart, the first eight only). */
+.stagger { animation: up .35s var(--ease) both; animation-delay: calc(min(var(--i, 0), 8) * 60ms); }
+
+/* Respect "reduce motion": no animations or slides at all. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}

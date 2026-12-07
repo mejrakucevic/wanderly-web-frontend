@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TripCard } from '../components/cards';
 import { TripFormSheet } from '../components/trip-form';
+import { TripsSwitch } from '../components/trips-switch';
 import { Button, ChipGroup, DataStatus, EmptyState, Icon, IconButton, Screen, SectionHeader } from '../components/ui';
 import { tripPhase } from '../lib/format';
 import { useApi } from '../lib/hooks';
@@ -33,6 +34,7 @@ export function TripsPage() {
 
   return (
     <Screen eyebrow="Your next chapter" title="My Trips" action={<IconButton icon="add" label="Plan a new trip" variant="primary" onClick={() => setCreating(true)} />}>
+      <TripsSwitch value="trips" />
       <DataStatus loading={loading && !data} error={error} onRetry={reload} />
       <label className="search">
         <Icon name="search" size={18} className="muted" />
@@ -43,7 +45,7 @@ export function TripsPage() {
       {sections.map((section) => (
         <section key={section.key} className="stack">
           <SectionHeader title={section.title} detail={`${section.trips.length} trip${section.trips.length === 1 ? '' : 's'}`} />
-          {section.trips.map((trip) => <TripCard key={trip.id} trip={trip} compact={section.key === 'past'} />)}
+          {section.trips.map((trip, index) => <div key={trip.id} className="stagger" style={{ '--i': index } as React.CSSProperties}><TripCard trip={trip} compact={section.key === 'past'} /></div>)}
         </section>
       ))}
 

@@ -73,7 +73,8 @@ export function WorldMap({ statuses, selected = null, onSelect, interactive = tr
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.GeoJSON | null>(null);
   const handlers = useRef({ statuses, selected, onSelect });
-  handlers.current = { statuses, selected, onSelect };
+  // The map's click and style callbacks read the latest props from here.
+  useEffect(() => { handlers.current = { statuses, selected, onSelect }; });
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -84,7 +85,7 @@ export function WorldMap({ statuses, selected = null, onSelect, interactive = tr
     return {
       weight: isSelected ? 2 : 0.6,
       color: isSelected ? css('--text') : css('--background'),
-      fillColor: status === 'visited' ? css('--primary') : status === 'wishlist' ? css('--wishlist') : css('--land'),
+      fillColor: status === 'visited' ? css('--visited') : status === 'wishlist' ? css('--wishlist') : css('--land'),
       fillOpacity: 1,
     };
   };
@@ -141,7 +142,6 @@ export function WorldMap({ statuses, selected = null, onSelect, interactive = tr
   const key = `${JSON.stringify(statuses)}|${selected}`;
   useEffect(() => {
     layer.current?.setStyle((feature) => style(feature as CountryFeature));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, ready]);
 
   // Fly to a country picked elsewhere (search).

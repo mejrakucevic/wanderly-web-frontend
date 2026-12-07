@@ -19,7 +19,7 @@ export function EntryPage() {
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  if (!entry.data) return <Screen back="/diary" title="Diary entry"><DataStatus loading={entry.loading} error={entry.error} onRetry={entry.reload} /></Screen>;
+  if (!entry.data) return <Screen back="/trips?view=diary" title="Diary entry"><DataStatus loading={entry.loading} error={entry.error} onRetry={entry.reload} /></Screen>;
   const e = entry.data;
   const mine = e.user_id === user?.id;
   const visibility = VISIBILITY.find((v) => v.value === e.visibility)!;
@@ -29,7 +29,7 @@ export function EntryPage() {
     setDeleting(true);
     try {
       await api(`/diary-entries/${e.id}`, { method: 'DELETE' });
-      navigate('/diary', { replace: true });
+      navigate('/trips?view=diary', { replace: true });
     } catch (cause) {
       setError(errorMessage(cause));
       setDeleting(false);
@@ -37,7 +37,7 @@ export function EntryPage() {
   }
 
   return (
-    <Screen back="/diary" eyebrow={formatDate(e.entry_date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} title={e.title}
+    <Screen back="/trips?view=diary" eyebrow={formatDate(e.entry_date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} title={e.title}
       action={mine ? <IconButton icon="edit" label="Edit entry" onClick={() => setEditing(true)} /> : undefined}>
       <div className="row-sm wrap small muted">
         {trip.data ? <Link to={`/trips/${trip.data.id}?tab=diary`} className="pill" style={{ textDecoration: 'none' }}>{trip.data.title}</Link> : null}

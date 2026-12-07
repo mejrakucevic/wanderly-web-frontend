@@ -22,8 +22,8 @@ export function ListsTab({ trip, me, members }: Props) {
       </p>
       <Button icon="add" onClick={() => setCreating(true)}>New list</Button>
       <DataStatus loading={lists.loading && !lists.data} error={lists.error} onRetry={lists.reload} />
-      {lists.data?.map((list) => (
-        <ListCard key={list.id} list={list} me={me} members={members} onChange={replace} onDeleted={() => remove(list.id)} />
+      {lists.data?.map((list, index) => (
+        <div key={list.id} className="stagger" style={{ '--i': index } as React.CSSProperties}><ListCard list={list} me={me} members={members} onChange={replace} onDeleted={() => remove(list.id)} /></div>
       ))}
       {lists.data && lists.data.length === 0 ? (
         <EmptyState icon="checklist" title="No lists yet" description="Start from a template like Essentials or Beach, then add your own things." />
