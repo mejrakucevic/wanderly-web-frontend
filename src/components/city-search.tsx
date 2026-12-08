@@ -21,10 +21,14 @@ export function CitySearchSheet({ country, mine, onAdd, onClose }: Props) {
   const name = countryName(country);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState<City['status']>('visited');
-  const [found, setFound] = useState<{ text: string; places: CityResult[]; error: string | null } | null>(null);
+  const [found, setFound] = useState<{ key: string; places: CityResult[]; error: string | null } | null>(null);
+  // The text the user pressed Enter on: searched at once, and the backend may use its backup search.
+  const [submitted, setSubmitted] = useState<string | null>(null);
   const [adding, setAdding] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const text = query.trim();
+  const forced = submitted !== null && submitted === text;
+  const key = `${text}|${forced}`;
 
   // Wait until typing pauses; ranked near the capital, only in this country.
   useEffect(() => {
@@ -33,14 +37,14 @@ export function CitySearchSheet({ country, mine, onAdd, onClose }: Props) {
     const timer = window.setTimeout(() => {
       const capital = countryPosition(country);
       const near = capital ? `&lat=${capital.latitude}&lon=${capital.longitude}` : '';
-      api<CityResult[]>(`/places/search?q=${encodeURIComponent(text)}&country=${country}${near}`, { signal: controller.signal })
-        .then((places) => setFound({ text, places, error: null }))
-        .catch((cause: Error) => { if (cause.name !== 'AbortError') setFound({ text, places: [], error: cause.message }); });
-    }, 350);
+      api<CityResult[]>(`/places/search?q=${encodeURIComponent(text)}&country=${country}${near}${forced ? '&submit=1' : ''}`, { signal: controller.signal })
+        .then((places) => setFound({ key, places, error: null }))
+        .catch((cause: Error) => { if (cause.name !== 'AbortError') setFound({ key, places: [], error: cause.message }); });
+    }, forced ? 0 : 350);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [text, country]);
+  }, [text, country, forced, key]);
 
-  const current = found?.text === text ? found : null;
+  const current = found?.key === key ? found : null;
   const searching = text.length >= 2 && !current;
   const listed = new Set(mine.map((c) => c.place_id));
 
@@ -61,7 +65,8 @@ export function CitySearchSheet({ country, mine, onAdd, onClose }: Props) {
       <Segmented segments={STATUSES} value={status} onChange={setStatus} />
       <label className="search">
         <Icon name="search" size={18} className="muted" />
-        <input type="search" aria-label={`Search cities in ${name}`} placeholder={`Search cities in ${name}`} value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input type="search" aria-label={`Search cities in ${name}`} placeholder={`Search cities in ${name}`} value={query} onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' && text.length >= 2) { e.preventDefault(); setSubmitted(text); } }} />
         {searching ? <Spinner /> : null}
       </label>
       {current?.error ? <Alert error>{current.error}</Alert> : null}

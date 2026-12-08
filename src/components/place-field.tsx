@@ -13,7 +13,11 @@ type Props = {
   disabled?: boolean;
 };
 
-/** Search-as-you-type for a place (via the backend's /api/places/lookup), or the chosen place with a remove button. */
+/**
+ * Search-as-you-type for a place (via the backend's /api/places/lookup), or the chosen place with a
+ * remove button. Enter searches right away with `submit=1`, which the backend may answer from its
+ * backup search when the live one is down.
+ */
 export function PlaceField({ label = 'Place', value, onChange, near, placeholder = 'Search a hotel, museum, address…', disabled = false }: Props) {
   const id = useId();
   const [query, setQuery] = useState('');
@@ -23,6 +27,9 @@ export function PlaceField({ label = 'Place', value, onChange, near, placeholder
   const [searchStatus, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  // The text the user pressed Enter on (searched at once, backup allowed).
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const forced = submitted !== null && submitted === query.trim();
 
   // Wait until typing pauses, then search; a newer search cancels the older one.
   // Under two characters there is no search, whatever the last one returned.
@@ -36,12 +43,12 @@ export function PlaceField({ label = 'Place', value, onChange, near, placeholder
     const timer = window.setTimeout(() => {
       setStatus('loading');
       const bias = nearLat !== undefined && nearLng !== undefined ? `&lat=${nearLat.toFixed(4)}&lng=${nearLng.toFixed(4)}` : '';
-      api<PlaceResult[]>(`/places/lookup?q=${encodeURIComponent(text)}${bias}`, { signal: controller.signal })
+      api<PlaceResult[]>(`/places/lookup?q=${encodeURIComponent(text)}${bias}${forced ? '&submit=1' : ''}`, { signal: controller.signal })
         .then((found) => { setResults(found); setActive(0); setOpen(true); setStatus('idle'); })
         .catch((cause: Error) => { if (cause.name !== 'AbortError') { setStatus('error'); setError(cause.message); } });
-    }, 350);
+    }, forced ? 0 : 350);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [query, nearLat, nearLng]);
+  }, [query, nearLat, nearLng, forced]);
 
   useEffect(() => {
     const close = (event: MouseEvent) => { if (!box.current?.contains(event.target as Node)) setOpen(false); };
@@ -94,6 +101,12 @@ export function PlaceField({ label = 'Place', value, onChange, near, placeholder
             onChange={(e) => setQuery(e.target.value)}
             onFocus={() => results.length && setOpen(true)}
             onKeyDown={(e) => {
+              if (e.key === 'Enter' && (!open || !results.length)) {
+                // Search now instead of sending the form.
+                e.preventDefault();
+                if (query.trim().length >= 2) setSubmitted(query.trim());
+                return;
+              }
               if (!open || !results.length) return;
               if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => (a + 1) % results.length); }
               if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => (a - 1 + results.length) % results.length); }
