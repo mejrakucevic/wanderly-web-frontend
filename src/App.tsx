@@ -6,6 +6,8 @@ import { useAuth } from './lib/auth';
 import { DiaryPage } from './pages/diary';
 import { EntryPage } from './pages/entry';
 import { ExplorePage } from './pages/explore';
+import { ExploreCountryPage } from './pages/explore-country';
+import { ExplorePlacePage } from './pages/explore-place';
 import { FriendsPage } from './pages/friends';
 import { InvitePage } from './pages/invite';
 import { MapPage } from './pages/map';
@@ -49,7 +51,8 @@ export function App() {
         <Route path="/map" element={<MapPage />} />
         <Route path="/passport" element={<PassportPage />} />
         <Route path="/explore" element={<ExplorePage />} />
-        <Route path="/explore/countries/:code" element={<ExplorePage />} />
+        <Route path="/explore/countries/:code" element={<ExploreCountryPage />} />
+        <Route path="/explore/places/:title" element={<ExplorePlacePage />} />
         <Route path="/trips" element={<TripsSection />} />
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/trips/:id" element={<TripPage />} />

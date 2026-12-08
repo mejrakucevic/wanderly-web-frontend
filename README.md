@@ -43,7 +43,9 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | `/sign-in` | Log in or create an account |
 | `/map` | Home after signing in: a world map of my countries with a legend ("N visited · N want to go"). Click a country, or search for it, to open its panel (below) |
 | `/passport` | My travel passport (below): data page, world map, totals, stamps, my countries and continents, and Share |
-| `/explore` | Explore destinations (being ported from the app) |
+| `/explore` | Explore: country search, a numbered carousel of 8 featured destinations, theme filters (Nature, Adventure, Beach, Culture, City break) that show a 2-column grid, your wishlist countries, and "Coming up in your wishlist" holidays |
+| `/explore/countries/:code` | A country: large photo with the title, fact tiles (Capital, Population, Languages, Currency), weather with local time, Want to go / Show on map, About with "Read more on Wikipedia", public holidays, "Plan a trip to …" |
+| `/explore/places/:title?country=JP` | A featured place: photo, weather, text, "Plan a trip", "Explore {country}" |
 | `/trips` | My trips: search, Upcoming / Past / All, plan a new trip. The second segment, `/trips?view=diary`, is the diary |
 | `/friends` | People you share trips with (being ported from the app) |
 | `/trips/:id` | A trip: cover, dates, budget bar, and five tabs (below) |

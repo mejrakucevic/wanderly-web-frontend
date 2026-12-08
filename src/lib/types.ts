@@ -149,3 +149,16 @@ export type City = {
 };
 /** A result of the city search (GET /api/places/search). */
 export type CityResult = Pick<City, 'place_id' | 'name' | 'country_code' | 'region' | 'latitude' | 'longitude'>;
+
+/** Explore (GET /api/explore/...), same shapes as the app's backend. */
+export type Weather = { temperature_c: number; text: string; emoji: string; local_time: string; timezone: string | null };
+export type WikiSummary = { title: string; description: string | null; extract: string | null; image: string | null; thumbnail: string | null; url: string | null };
+export type Holiday = { date: string; name: string; local_name: string; country_code: string };
+export type ExploreCountry = {
+  code: string; name: string; capital: string | null; capital_coordinates: { latitude: number; longitude: number } | null;
+  population: number | null; languages: string[]; currencies: string[];
+  about: WikiSummary | null; weather: Weather | null; holidays: Holiday[]; sources: string[];
+};
+export type ExplorePlace = WikiSummary & { weather: Weather | null; sources: string[] };
+export type Destination = { title: string; country_code: string; theme: string; name: string; description: string | null; extract: string | null; image: string | null; url: string | null };
+export type Featured = { themes: { id: string; label: string; emoji: string }[]; destinations: Destination[]; sources: string[] };
