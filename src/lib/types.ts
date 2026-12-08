@@ -133,3 +133,19 @@ export type ChecklistTemplate = {
   description: string;
   items: { text: string; category: string; quantity?: number }[];
 };
+
+/** A city I have been to or want to visit (OpenStreetMap place). */
+export type City = {
+  id: string;
+  place_id: string;
+  name: string;
+  country_code: string;
+  region: string | null;
+  latitude: number;
+  longitude: number;
+  status: 'visited' | 'wishlist';
+  visited_at: string | null;
+  created_at: string;
+};
+/** A result of the city search (GET /api/places/search). */
+export type CityResult = Pick<City, 'place_id' | 'name' | 'country_code' | 'region' | 'latitude' | 'longitude'>;

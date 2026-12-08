@@ -13,7 +13,7 @@ type Props = {
   disabled?: boolean;
 };
 
-/** Search-as-you-type for a place (via the backend's /api/places/search), or the chosen place with a remove button. */
+/** Search-as-you-type for a place (via the backend's /api/places/lookup), or the chosen place with a remove button. */
 export function PlaceField({ label = 'Place', value, onChange, near, placeholder = 'Search a hotel, museum, address…', disabled = false }: Props) {
   const id = useId();
   const [query, setQuery] = useState('');
@@ -36,7 +36,7 @@ export function PlaceField({ label = 'Place', value, onChange, near, placeholder
     const timer = window.setTimeout(() => {
       setStatus('loading');
       const bias = nearLat !== undefined && nearLng !== undefined ? `&lat=${nearLat.toFixed(4)}&lng=${nearLng.toFixed(4)}` : '';
-      api<PlaceResult[]>(`/places/search?q=${encodeURIComponent(text)}${bias}`, { signal: controller.signal })
+      api<PlaceResult[]>(`/places/lookup?q=${encodeURIComponent(text)}${bias}`, { signal: controller.signal })
         .then((found) => { setResults(found); setActive(0); setOpen(true); setStatus('idle'); })
         .catch((cause: Error) => { if (cause.name !== 'AbortError') { setStatus('error'); setError(cause.message); } });
     }, 350);

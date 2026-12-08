@@ -111,7 +111,13 @@ On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at
   - **Share:** shares "I've been to X of 195 countries (Y% of the world) 🌍 Tracked with Wanderly.", or copies it where sharing is not available.
   - **Reduce motion:** no cover and no animations.
 
-- **Country panel** (same order as the app): flag, name and continent; a big orange **Visited** button whose ⋯ offers "Move to Want to go" and "Remove from my countries"; **Want to go** (tap again to remove); "Explore {country}"; your trips there; and "Plan a trip to {country}", which opens the new-trip form with the destination filled in.
+- **Country panel** (same order as the app): flag, name and continent; a big orange **Visited** button whose ⋯ offers "Move to Want to go" and "Remove from my countries"; **Want to go** (tap again to remove); "Explore {country}"; **Cities** (below); your trips there; and "Plan a trip to {country}", which opens the new-trip form with the destination filled in.
+- **Cities:**
+  - The panel lists your cities in that country: orange check for visited, pink heart for "Want to go". Each has a menu to move it to the other list or remove it.
+  - "Add a city in {country}" opens a search for cities and towns in that country (`GET /api/places/search`, ranked near the capital). It has a "Been there | Want to go" switch and credits "Places © OpenStreetMap contributors".
+  - Adding a visited city also marks its country as visited.
+  - Your cities appear as small dots on the map, and the passport counts the visited ones.
+- **Place pins on plan items** use the any-place search, `GET /api/places/lookup`.
 
 - **Country shapes** come from [Natural Earth](https://www.naturalearthdata.com) through the `world-atlas` package (public domain), drawn with Leaflet without map tiles. They load only when a map is opened.
 - **Counting:** the countries counted towards "of 195", and their continents, are the same lists the mobile app uses (`src/lib/countries.ts`). Territories such as Greenland can be marked too, but they are not counted.

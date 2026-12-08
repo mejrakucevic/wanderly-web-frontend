@@ -66,12 +66,15 @@ type Props = {
   height?: number | string;
   /** Change this to fly to a country (e.g. after picking it in search). */
   focus?: string | null;
+  /** My cities, drawn as small dots on top of the countries. */
+  dots?: { id: string; name: string; latitude: number; longitude: number; status: CountryStatus }[];
 };
 
-export function WorldMap({ statuses, selected = null, onSelect, interactive = true, height = 420, focus = null }: Props) {
+export function WorldMap({ statuses, selected = null, onSelect, interactive = true, height = 420, focus = null, dots = [] }: Props) {
   const element = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const layer = useRef<L.GeoJSON | null>(null);
+  const dotLayer = useRef<L.LayerGroup | null>(null);
   const handlers = useRef({ statuses, selected, onSelect });
   // The map's click and style callbacks read the latest props from here.
   useEffect(() => { handlers.current = { statuses, selected, onSelect }; });
@@ -124,6 +127,7 @@ export function WorldMap({ statuses, selected = null, onSelect, interactive = tr
           path.on('click', () => handlers.current.onSelect?.(code, name));
         },
       }).addTo(instance);
+      dotLayer.current = L.layerGroup().addTo(instance); // above the countries
       setReady(true);
     }).catch(() => setFailed(true));
     // The map may mount inside a layout that is still sizing itself.
@@ -135,8 +139,30 @@ export function WorldMap({ statuses, selected = null, onSelect, interactive = tr
       instance.remove();
       map.current = null;
       layer.current = null;
+      dotLayer.current = null;
     };
   }, [interactive]);
+
+  // Redraw the city dots when my cities change.
+  const dotKey = dots.map((d) => `${d.id}:${d.status}`).join('|');
+  useEffect(() => {
+    const group = dotLayer.current;
+    if (!group) return;
+    group.clearLayers();
+    for (const dot of dots) {
+      const marker = L.circleMarker([dot.latitude, dot.longitude], {
+        radius: 4,
+        weight: 1.5,
+        color: css('--background'),
+        fillColor: dot.status === 'visited' ? css('--visited') : css('--wishlist'),
+        fillOpacity: 1,
+        interactive,
+      });
+      if (interactive) marker.bindTooltip(dot.name, { direction: 'top', className: 'country-tooltip' });
+      marker.addTo(group);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- dotKey covers the dots
+  }, [dotKey, ready, interactive]);
 
   // Recolor when statuses or the selection change.
   const key = `${JSON.stringify(statuses)}|${selected}`;

@@ -11,6 +11,7 @@ import { useAuth } from '../lib/auth';
 import { continentProgress, countryFlag, countryName, isCountedCountry, WORLD_COUNTRY_COUNT } from '../lib/countries';
 import { useProfile } from '../lib/profile-store';
 import type { Country } from '../lib/types';
+import { useCities } from '../lib/use-cities';
 import { useCountries } from '../lib/use-countries';
 
 /** The page content starts appearing while the cover is still opening (same timing as the app). */
@@ -22,6 +23,7 @@ export function PassportPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const countries = useCountries();
+  const cities = useCities();
   const { profile } = useProfile();
   const [shared, setShared] = useState<string | null>(null);
 
@@ -61,7 +63,7 @@ export function PassportPage() {
 
         {appear(
           <IdentityPage userId={user?.id ?? ''} email={user?.email ?? ''} name={profile?.full_name || profile?.username || null}
-            countries={visited.length} cities={0} continents={continentsSeen} avatar={<UserAvatar className="identity-avatar" />} />,
+            countries={visited.length} cities={cities.cities.filter((c) => c.status === 'visited').length} continents={continentsSeen} avatar={<UserAvatar className="identity-avatar" />} />,
         )}
 
         {appear(
