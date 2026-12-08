@@ -2,12 +2,13 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { EntryFormSheet, VISIBILITY } from '../components/entry-form';
 import { PlacesMap } from '../components/map';
+import { PhotoGallery } from '../components/photo-gallery';
 import { Alert, Button, DataStatus, Icon, IconButton, Screen } from '../components/ui';
 import { api, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { formatDate } from '../lib/format';
 import { useApi } from '../lib/hooks';
-import type { DiaryEntry, Trip } from '../lib/types';
+import type { DiaryEntry, DiaryPhoto, Trip } from '../lib/types';
 
 export function EntryPage() {
   const { id = '' } = useParams();
@@ -15,6 +16,7 @@ export function EntryPage() {
   const navigate = useNavigate();
   const entry = useApi<DiaryEntry>(`/diary-entries/${id}`);
   const trip = useApi<Trip>(entry.data ? `/trips/${entry.data.trip_id}` : null);
+  const photos = useApi<DiaryPhoto[]>(`/diary-entries/${id}/photos`);
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -43,6 +45,13 @@ export function EntryPage() {
         {trip.data ? <Link to={`/trips/${trip.data.id}?tab=diary`} className="pill" style={{ textDecoration: 'none' }}>{trip.data.title}</Link> : null}
         <span className="row-sm" style={{ gap: 4 }}><Icon name={visibility.icon} size={16} /> {visibility.label}</span>
       </div>
+      {photos.data?.length ? <PhotoGallery photos={photos.data} /> : null}
+      {mine && photos.data && !photos.data.length ? (
+        <button type="button" className="add-photos" onClick={() => setEditing(true)}>
+          <Icon name="add_a_photo" size={28} />
+          <span className="small-bold">Add photos</span>
+        </button>
+      ) : null}
       <article className="card pre-wrap" style={{ display: 'block', fontSize: 17, lineHeight: '28px', padding: 24 }}>
         {e.content || <span className="muted">No text yet.</span>}
       </article>
@@ -54,7 +63,7 @@ export function EntryPage() {
       ) : null}
       <Alert error>{error}</Alert>
       {mine ? <Button variant="danger" icon="delete" loading={deleting} onClick={remove}>Delete entry</Button> : null}
-      {editing ? <EntryFormSheet trips={trip.data ? [trip.data] : []} entry={e} onClose={() => setEditing(false)} onSaved={entry.setData} /> : null}
+      {editing ? <EntryFormSheet trips={trip.data ? [trip.data] : []} entry={e} onClose={() => setEditing(false)} onSaved={(saved) => { entry.setData(saved); photos.reload(); }} /> : null}
     </Screen>
   );
 }

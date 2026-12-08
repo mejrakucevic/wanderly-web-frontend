@@ -13,6 +13,8 @@ export type Trip = {
   end_date: string;
   description: string | null;
   cover_image_path: string | null;
+  /** Signed link to the cover photo, or null for the colored placeholder. */
+  cover_url: string | null;
   budget: number;
   currency: string;
   role: Role;
@@ -94,10 +96,12 @@ export type ShareLink = {
   expires_at: string | null; view_count: number; last_viewed_at: string | null; created_at: string; token?: string;
 };
 export type PublicTrip = {
-  trip: Pick<Trip, 'title' | 'destination' | 'start_date' | 'end_date' | 'description' | 'cover_image_path'>;
+  trip: Pick<Trip, 'title' | 'destination' | 'start_date' | 'end_date' | 'description' | 'cover_image_path' | 'cover_url'>;
   plan: Pick<Activity, 'category' | 'icon' | 'title' | 'description' | 'activity_date' | 'end_date' | 'start_time' | 'place'>[] | null;
   diary: Pick<DiaryEntry, 'title' | 'content' | 'entry_date' | 'place'>[] | null;
 };
+/** A photo in a diary entry; `url` is a signed link (about an hour). */
+export type DiaryPhoto = { id: string; entry_id: string; user_id: string; storage_path: string; sort_order: number; url: string | null; created_at: string };
 export type Country = { id: string; country_code: string; status: 'visited' | 'wishlist'; visited_at: string | null; created_at?: string };
 
 /** A pinned place on a plan item or diary entry. */

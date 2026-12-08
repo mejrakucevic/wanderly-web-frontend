@@ -1,6 +1,8 @@
+import { useState, type ReactNode } from 'react';
+import { fileUrl } from '../lib/api';
 import { Icon } from './ui';
 
-// Placeholder covers until photo uploads exist. Each trip keeps the same color (same list as the app).
+// Covers for trips without a photo. Each trip keeps the same color (same list as the app).
 const COVERS = [
   { background: '#7C3AED', shape: '#9B6BF2', text: '#FFFFFF' },
   { background: '#4C1D95', shape: '#6D3BBE', text: '#FFF7FF' },
@@ -15,14 +17,40 @@ export function coverFor(id: string) {
   return COVERS[hash % COVERS.length];
 }
 
-export function TripCover({ id, destination, height = 120, label }: { id: string; destination: string; height?: number; label?: string }) {
+type Props = {
+  id: string;
+  destination: string;
+  height?: number;
+  label?: string;
+  /** Signed link to the cover photo (`cover_url`); without one the colored cover is shown. */
+  coverUrl?: string | null;
+  /** Drawn on top, e.g. the owner's "change cover" button. */
+  children?: ReactNode;
+};
+
+/** The trip's cover photo under a light shade, or a colored cover with circles when it has none. */
+export function TripCover({ id, destination, height = 120, label, coverUrl, children }: Props) {
   const cover = coverFor(id);
+  const url = fileUrl(coverUrl);
+  // A broken or expired link falls back to the colored cover.
+  const [failed, setFailed] = useState<string | null>(null);
+  const photo = url && failed !== url ? url : null;
   return (
-    <div className="cover" style={{ height, background: cover.background, color: cover.text }} aria-hidden="true">
-      <div className="circle big" style={{ background: cover.shape }} />
-      <div className="circle little" style={{ background: cover.shape }} />
-      <div className="where"><Icon name="location_on" size={18} /><span className="clamp-1">{destination}</span></div>
-      {label ? <span className="badge">{label}</span> : null}
+    <div className={`cover${photo ? ' has-photo' : ''}`} style={{ height, background: cover.background, color: photo ? '#FFFFFF' : cover.text }}>
+      {photo ? (
+        <>
+          <img src={photo} alt="" className="cover-photo" onError={() => setFailed(photo)} />
+          <div className="cover-shade" />
+        </>
+      ) : (
+        <>
+          <div className="circle big" style={{ background: cover.shape }} aria-hidden="true" />
+          <div className="circle little" style={{ background: cover.shape }} aria-hidden="true" />
+        </>
+      )}
+      <div className="where" aria-hidden="true"><Icon name="location_on" size={18} /><span className="clamp-1">{destination}</span></div>
+      {label ? <span className="badge" aria-hidden="true">{label}</span> : null}
+      {children}
     </div>
   );
 }

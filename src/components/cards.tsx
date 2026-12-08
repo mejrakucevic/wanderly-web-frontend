@@ -8,7 +8,7 @@ export function TripCard({ trip, compact = false }: { trip: Trip; compact?: bool
   const phase = tripPhase(trip);
   return (
     <Link to={`/trips/${trip.id}`} className="card" style={compact ? { paddingBlock: 16 } : undefined}>
-      {compact ? null : <TripCover id={trip.id} destination={trip.destination} label={phase === 'ongoing' ? 'Happening now' : undefined} />}
+      {compact ? null : <TripCover id={trip.id} destination={trip.destination} coverUrl={trip.cover_url} label={phase === 'ongoing' ? 'Happening now' : undefined} />}
       <div className="row-sm" style={{ paddingInline: 4 }}>
         <div className="flex">
           <div className="row-sm">

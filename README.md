@@ -48,8 +48,8 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | `/explore/places/:title?country=JP` | A featured place: photo, weather, text, "Plan a trip", "Explore {country}" |
 | `/trips` | My trips: search, Upcoming / Past / All, plan a new trip. The second segment, `/trips?view=diary`, is the diary |
 | `/friends` | People you share trips with (being ported from the app) |
-| `/trips/:id` | A trip: cover, dates, budget bar, and five tabs (below) |
-| `/diary/:id` | One diary entry, with its place on a map (`/diary` opens the Diary segment of Trips) |
+| `/trips/:id` | A trip: cover photo (the owner can add or change it), dates, budget bar, and five tabs (below) |
+| `/diary/:id` | One diary entry: photo gallery, text, and its place on a map (`/diary` opens the Diary segment of Trips) |
 | `/profile` | Account, profile photo, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
 | `/share/:token` | Public, read-only trip page (no sign-in) |
@@ -103,6 +103,15 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 ### Profile photo
 
 On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
+
+### Trip cover and diary photos
+
+Photos are JPEG, PNG or WebP, at most 10 MB. Before uploading, the browser sizes them down (longer side at most 2048 px, as JPEG, which also drops EXIF data). They go into your own folder of the trip: `POST /api/storage/trip-photos?trip_id=…`.
+
+- **Cover:** only the trip owner sees **Add cover photo / Change cover** on the trip page. The photo is uploaded, then set with `PATCH /api/trips/:id { cover_image_path }`; the server deletes the old cover. The trip page and the trip cards show it under a dark shade so the text stays readable. Trips without a cover keep their colored cover, and so does a cover whose link fails to load.
+- **Diary photos:** the entry form has a **Photos · N of 10** row with thumbnails (each with a remove button) and **Add photos**. New photos are uploaded only when you save, and photos you took out are deleted then (`DELETE /api/diary-entries/:id/photos/:photoId`, which also deletes the file). If a photo fails, the entry is still saved and **Save** tries the rest again.
+- **Gallery:** the entry page shows the photos one at a time; swipe or scroll sideways, or use the arrows, and click a photo to open it full size. The author sees **Add photos** on an entry without photos. Smooth scrolling is turned off with "reduce motion".
+- Links to photos are short-lived signed links from the API (`cover_url`, a photo's `url`); nothing is public.
 
 ### World map and Passport
 

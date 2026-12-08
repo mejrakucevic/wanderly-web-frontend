@@ -39,7 +39,7 @@ function SharedTrip({ data, token }: { data: PublicTrip; token: string }) {
   ];
   return (
     <Screen eyebrow={trip.destination} title={trip.title}>
-      <TripCover id={token} destination={trip.destination} height={170} label={tripCountdown(trip)} />
+      <TripCover id={token} destination={trip.destination} height={170} coverUrl={trip.cover_url} label={tripCountdown(trip)} />
       <div className="row-sm small muted"><Icon name="calendar_today" size={16} /> {formatDateRange(trip.start_date, trip.end_date)}</div>
       {trip.description ? <p className="muted pre-wrap">{trip.description}</p> : null}
       {pins.length ? <PlacesMap pins={pins} height={300} /> : null}
