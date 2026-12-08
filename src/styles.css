@@ -196,6 +196,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .cover-button:disabled { opacity: .8; cursor: progress; }
 .cover-button .spinner { width: 16px; height: 16px; }
 .cover:has(.cover-button) .where { padding-right: 170px; }
+.cover-credit { position: absolute; top: var(--s3); right: var(--s3); font-size: 12px; color: rgba(255, 255, 255, .85); text-decoration: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+.cover-credit:hover { text-decoration: underline; }
 .cover .badge { position: absolute; top: var(--s3); left: var(--s3); background: #FFFBF5; color: #2D193D; border-radius: var(--r-pill); padding: 2px 10px; font-size: 14px; font-weight: 700; }
 
 /* Trip detail */

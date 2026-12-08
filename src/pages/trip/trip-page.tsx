@@ -62,7 +62,7 @@ export function TripPage() {
       eyebrow={t.destination}
       title={t.title}
       action={t.role === 'owner' ? <IconButton icon="edit" label="Edit trip" onClick={() => setEditing(true)} /> : <span className="pill">{t.role}</span>}>
-      <TripCover id={t.id} destination={t.destination} height={190} label={tripCountdown(t)} coverUrl={t.cover_url}>
+      <TripCover id={t.id} destination={t.destination} height={190} label={tripCountdown(t)} coverUrl={t.cover_url} destinationPhoto credit>
         {t.role === 'owner' ? <CoverButton trip={t} onChanged={trip.setData} onError={setCoverError} /> : null}
       </TripCover>
       <Alert error>{coverError}</Alert>
