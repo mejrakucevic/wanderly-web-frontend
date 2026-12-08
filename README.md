@@ -98,6 +98,7 @@ What you see depends on your role. Viewers get read-only forms, and only the own
   - The map uses [Leaflet](https://leafletjs.com) with OpenStreetMap tiles.
   - The public OSM tile servers are meant for light use, so a public site should use a tile provider. Set it with `VITE_MAP_TILES` and `VITE_MAP_ATTRIBUTION` (see `.env.example`).
   - Place search goes through the backend (`/api/places/search`), which caches results.
+  - **Enter** searches right away. When the live search (Photon) is down, the field says "Press Enter to search", and Enter uses the backend's backup search (Nominatim), which may not be used while typing. The city search in the country panel works the same way.
 - **Icons** are [Material Symbols Rounded](https://fonts.google.com/icons), the same names the app uses on the web. Only the icons the site needs are loaded: when you use a new icon, add its name to the sorted `icon_names` list in `index.html`.
 
 ### Profile photo
