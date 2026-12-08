@@ -80,7 +80,17 @@ export type DiaryEntry = {
   entry_date: string;
   visibility: Visibility;
   place: Place | null;
+  /** When the author posted it to the Wanderly feed; null when it isn't there. */
+  posted_at: string | null;
   created_at: string;
+};
+
+/** What others see of a person in the feed (never their email). */
+export type PersonSummary = { id: string; name: string; username: string | null; avatar_url: string | null };
+export type Person = PersonSummary & { bio: string | null; posts: number };
+export type FeedPost = {
+  id: string; title: string; content: string; entry_date: string; place: Place | null; posted_at: string; mine: boolean;
+  author: PersonSummary; photos: { id: string; url: string | null }[];
 };
 
 export type Member = { user_id: string; email: string | null; role: Role; joined_at: string };

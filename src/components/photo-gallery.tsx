@@ -1,12 +1,11 @@
 import { useRef, useState } from 'react';
 import { fileUrl } from '../lib/api';
-import type { DiaryPhoto } from '../lib/types';
 import { IconButton } from './ui';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** An entry's photos, one at a time: swipe or scroll sideways, or use the arrows. */
-export function PhotoGallery({ photos }: { photos: DiaryPhoto[] }) {
+export function PhotoGallery({ photos }: { photos: { id: string; url: string | null }[] }) {
   const strip = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const many = photos.length > 1;

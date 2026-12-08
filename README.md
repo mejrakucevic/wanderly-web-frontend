@@ -47,7 +47,8 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | `/explore/countries/:code` | A country: large photo with the title, fact tiles (Capital, Population, Languages, Currency), weather with local time, Want to go / Show on map, About with "Read more on Wikipedia", public holidays, "Plan a trip to …" |
 | `/explore/places/:title?country=JP` | A featured place: photo, weather, text, "Plan a trip", "Explore {country}" |
 | `/trips` | My trips: search, Upcoming / Past / All, plan a new trip. The second segment, `/trips?view=diary`, is the diary |
-| `/friends` | People you share trips with (being ported from the app) |
+| `/friends` | **Feed**: diary entries other travelers posted, newest first, with photos ("Show older posts" loads more). **People** (`?view=people`): find people who have posted, by name or @username |
+| `/people/:id` | Someone's public profile: photo, name, @username, bio and their posts |
 | `/trips/:id` | A trip: cover photo (the owner can add or change it), dates, budget bar, and five tabs (below) |
 | `/diary/:id` | One diary entry: photo gallery, text, and its place on a map (`/diary` opens the Diary segment of Trips) |
 | `/profile` | Account, profile photo, stats, change password, download my data, delete account |
@@ -104,6 +105,13 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 ### Profile photo
 
 On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
+
+### Feed and people (website only for now)
+
+- **Posting:** in the diary entry form, when "Who can read it" is **Public**, tick **Post to the Wanderly feed**. Entries that were already Public (for share links) are not posted by themselves. Untick it, or make the entry less than Public, to take it off. The entry page shows "In the Wanderly feed".
+- **What others see:** title, text (long text is cut with "Read more"), date, place and photos, plus your name, profile photo and bio. Never your email or trip.
+- **About you** on the Profile page sets the name, @username and bio shown there ("Wanderly traveler" without a name), with a link to your public profile.
+- **People** can be found only once they have posted.
 
 ### Trip cover and diary photos
 
