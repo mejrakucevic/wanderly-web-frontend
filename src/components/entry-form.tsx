@@ -3,6 +3,7 @@ import { api, ApiError, errorMessage, fileUrl } from '../lib/api';
 import { dateInTrip, todayISO } from '../lib/format';
 import { useApi } from '../lib/hooks';
 import { IMAGE_TYPES, MAX_ENTRY_PHOTOS, photoProblem } from '../lib/image';
+import { useProfile } from '../lib/profile-store';
 import { removeTripPhoto, uploadTripPhoto } from '../lib/trip-photos';
 import type { DiaryEntry, DiaryPhoto, Place, Trip, Visibility } from '../lib/types';
 import { PlaceField } from './place-field';
@@ -36,6 +37,8 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
   const [content, setContent] = useState(entry?.content ?? '');
   const [visibility, setVisibility] = useState<Visibility>(entry?.visibility ?? 'private');
   const [place, setPlace] = useState<Place | null>(entry?.place ?? null);
+  const [inFeed, setInFeed] = useState(Boolean(entry?.posted_at));
+  const { profile } = useProfile();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
@@ -103,7 +106,8 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
     setErrors(next);
     if (Object.keys(next).length) return;
     let stored: DiaryEntry | undefined;
-    const body = { title: title.trim(), entry_date: date, content, visibility, place };
+    // Only a public entry can be in the feed; the API takes it off when it becomes less than public.
+    const body = { title: title.trim(), entry_date: date, content, visibility, place, ...(visibility === 'public' ? { in_feed: inFeed } : {}) };
     setBusy(true);
     setFailure(null);
     try {
@@ -164,6 +168,15 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
           <span className="small-bold">Who can read it</span>
           <ChipGroup label="Who can read it" options={VISIBILITY} value={visibility} onChange={setVisibility} wrap />
           <span className="small muted">{VISIBILITY_HINT[visibility]}</span>
+          {visibility === 'public' ? (
+            <div className="feed-option">
+              <label className="check"><input type="checkbox" checked={inFeed} onChange={(e) => setInFeed(e.target.checked)} /> <span className="small-bold">Post to the Wanderly feed</span></label>
+              <span className="small muted">
+                Every Wanderly traveler can read it and see its photos, with your name and profile photo. Your trip and email stay hidden.
+                {inFeed && !profile?.full_name && !profile?.username ? ' Add a name on your Profile, or it shows as “Wanderly traveler”.' : ''}
+              </span>
+            </div>
+          ) : null}
         </div>
         <Alert error>{failure}</Alert>
         <Button type="submit" loading={busy}>{current ? 'Save changes' : 'Save entry'}</Button>

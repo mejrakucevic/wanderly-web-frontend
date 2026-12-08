@@ -44,6 +44,7 @@ export function EntryPage() {
       <div className="row-sm wrap small muted">
         {trip.data ? <Link to={`/trips/${trip.data.id}?tab=diary`} className="pill" style={{ textDecoration: 'none' }}>{trip.data.title}</Link> : null}
         <span className="row-sm" style={{ gap: 4 }}><Icon name={visibility.icon} size={16} /> {visibility.label}</span>
+        {e.posted_at ? <Link to="/friends" className="pill" style={{ textDecoration: 'none' }}>In the Wanderly feed</Link> : null}
       </div>
       {photos.data?.length ? <PhotoGallery photos={photos.data} /> : null}
       {mine && photos.data && !photos.data.length ? (

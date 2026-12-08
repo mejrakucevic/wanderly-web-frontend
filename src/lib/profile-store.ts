@@ -10,6 +10,7 @@ export type Profile = {
   avatar_url: string | null;
   bio: string | null;
   created_at?: string;
+  updated_at?: string;
 };
 
 /** My profile, shared by the avatar, Passport and Profile, so a new photo shows everywhere at once. */

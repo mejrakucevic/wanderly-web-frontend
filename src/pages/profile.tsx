@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Card } from '../components/card';
 import { Alert, Button, Screen, SectionHeader, TextField } from '../components/ui';
 import { ProfilePhoto } from '../components/profile-photo';
+import { AboutYou } from '../components/about-you';
 import { api, download, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { tripPhase } from '../lib/format';
@@ -38,6 +39,7 @@ export function ProfilePage() {
         <Button variant="secondary" loading={signingOut} onClick={() => { setSigningOut(true); void signOut(); }}>{signingOut ? 'Signing out…' : 'Sign out'}</Button>
       </Card>
       <ProfilePhoto />
+      <AboutYou />
       <div className="stats">
         {stats.map(({ label, value }) => (
           <div key={label} className="stat"><strong>{value}</strong><span className="small">{label}</span></div>
