@@ -1,22 +1,30 @@
-import { Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { Icon, Spinner } from './components/ui';
+import { Navigate, Outlet, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
+import { MainNav } from './components/main-nav';
+import { Spinner } from './components/ui';
+import { ProfileAvatar } from './components/user-avatar';
 import { useAuth } from './lib/auth';
 import { DiaryPage } from './pages/diary';
 import { EntryPage } from './pages/entry';
+import { ExplorePage } from './pages/explore';
+import { ExploreCountryPage } from './pages/explore-country';
+import { ExplorePlacePage } from './pages/explore-place';
+import { FriendsPage } from './pages/friends';
 import { InvitePage } from './pages/invite';
+import { MapPage } from './pages/map';
+import { PassportPage } from './pages/passport';
 import { ProfilePage } from './pages/profile';
 import { PublicTripPage } from './pages/public-trip';
 import { SignInPage } from './pages/sign-in';
 import { TripPage } from './pages/trip/trip-page';
 import { TripsPage } from './pages/trips';
 
-const TABS = [
-  { to: '/trips', label: 'Trips', icon: 'luggage' },
-  { to: '/diary', label: 'Diary', icon: 'menu_book' },
-  { to: '/profile', label: 'Profile', icon: 'account_circle' },
-];
+/** /trips shows the trips, or the diary with ?view=diary ("Trips | Diary"). */
+function TripsSection() {
+  const [params] = useSearchParams();
+  return params.get('view') === 'diary' ? <DiaryPage /> : <TripsPage />;
+}
 
-/** Signed-in area: the pages plus the tab bar (bottom on phones, top on desktop). */
+/** Signed-in area: a top bar with your avatar, the pages, and the main navigation. */
 function SignedIn() {
   const { user, restoring } = useAuth();
   const location = useLocation();
@@ -24,15 +32,11 @@ function SignedIn() {
   if (!user) return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />;
   return (
     <div className="shell">
-      <nav className="tabbar" aria-label="Main">
-        <NavLink to="/trips" className="brand-link"><Icon name="public" /> WANDERLY</NavLink>
-        {TABS.map((tab) => (
-          <NavLink key={tab.to} to={tab.to} className={({ isActive }) => `tab ${isActive ? 'active' : ''}`}>
-            <Icon name={tab.icon} />
-            <span>{tab.label}</span>
-          </NavLink>
-        ))}
-      </nav>
+      <header className="topbar">
+        <ProfileAvatar />
+        <span className="brand">WANDERLY</span>
+        <MainNav />
+      </header>
       <Outlet />
     </div>
   );
@@ -44,14 +48,20 @@ export function App() {
       <Route path="/sign-in" element={<SignInPage />} />
       <Route path="/share/:token" element={<PublicTripPage />} />
       <Route element={<SignedIn />}>
-        <Route path="/trips" element={<TripsPage />} />
+        <Route path="/map" element={<MapPage />} />
+        <Route path="/passport" element={<PassportPage />} />
+        <Route path="/explore" element={<ExplorePage />} />
+        <Route path="/explore/countries/:code" element={<ExploreCountryPage />} />
+        <Route path="/explore/places/:title" element={<ExplorePlacePage />} />
+        <Route path="/trips" element={<TripsSection />} />
+        <Route path="/friends" element={<FriendsPage />} />
         <Route path="/trips/:id" element={<TripPage />} />
-        <Route path="/diary" element={<DiaryPage />} />
+        <Route path="/diary" element={<Navigate to="/trips?view=diary" replace />} />
         <Route path="/diary/:id" element={<EntryPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/invite/:token" element={<InvitePage />} />
       </Route>
-      <Route path="*" element={<Navigate to="/trips" replace />} />
+      <Route path="*" element={<Navigate to="/map" replace />} />
     </Routes>
   );
 }

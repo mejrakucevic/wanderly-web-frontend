@@ -35,23 +35,24 @@ export function ExpenseFormSheet({ trip, members, me, expense, readOnly, onClose
   const [parts, setParts] = useState<Record<string, string>>(() => Object.fromEntries((expense?.shares ?? []).map((share) =>
     [share.user_id, String(expense?.split_type === 'percent' ? share.percent ?? '' : share.amount)])));
   const [manualRate, setManualRate] = useState(expense?.fx?.source === 'manual' ? String(expense.fx.rate) : '');
-  const [rate, setRate] = useState<Rate | null>(null);
-  const [rateError, setRateError] = useState<string | null>(null);
+  // The looked-up rate belongs to one currency and date; a stale answer is ignored.
+  const [rateResult, setRateResult] = useState<{ key: string; rate: Rate | null; error: string | null } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
   const foreign = /^[A-Z]{3}$/.test(currency) && currency !== trip.currency;
+  const rateKey = foreign && date ? `${currency}|${trip.currency}|${date}` : null;
   useEffect(() => {
-    setRate(null);
-    setRateError(null);
-    if (!foreign || !date) return;
+    if (!rateKey) return;
     const controller = new AbortController();
     api<Rate>(`/currencies/rate?from=${currency}&to=${trip.currency}&date=${date}`, { signal: controller.signal })
-      .then(setRate)
-      .catch((cause: Error) => { if (cause.name !== 'AbortError') setRateError(cause.message); });
+      .then((found) => setRateResult({ key: rateKey, rate: found, error: null }))
+      .catch((cause: Error) => { if (cause.name !== 'AbortError') setRateResult({ key: rateKey, rate: null, error: cause.message }); });
     return () => controller.abort();
-  }, [foreign, currency, trip.currency, date]);
+  }, [rateKey, currency, trip.currency, date]);
+  const rate = rateResult?.key === rateKey ? rateResult.rate : null;
+  const rateError = rateResult?.key === rateKey ? rateResult.error : null;
 
   const shared = people.length > 1;
   const value = toNumber(amount);

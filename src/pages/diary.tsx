@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { EntryCard } from '../components/cards';
 import { EntryFormSheet } from '../components/entry-form';
+import { TripsSwitch } from '../components/trips-switch';
 import { Button, ChipGroup, DataStatus, EmptyState, IconButton, Screen, SectionHeader } from '../components/ui';
 import { formatDate } from '../lib/format';
 import { useApi } from '../lib/hooks';
@@ -29,12 +30,13 @@ export function DiaryPage() {
 
   return (
     <Screen eyebrow="Travel diary" title="Memories" action={tripList.length ? <IconButton icon="add" label="Write a new entry" variant="primary" onClick={write} /> : undefined}>
+      <TripsSwitch value="diary" />
       <DataStatus loading={entries.loading && !entries.data} error={entries.error ?? trips.error} onRetry={() => { entries.reload(); trips.reload(); }} />
       {all.length > 0 ? <ChipGroup label="Filter by trip" options={options} value={tripFilter} onChange={setTripFilter} /> : null}
       {[...months].map(([month, items]) => (
         <section key={month} className="stack">
           <SectionHeader title={month} />
-          {items.map((entry) => <EntryCard key={entry.id} entry={entry} tripTitle={tripFilter === 'all' ? titles.get(entry.trip_id) : undefined} />)}
+          {items.map((entry, index) => <div key={entry.id} className="stagger" style={{ '--i': index } as React.CSSProperties}><EntryCard entry={entry} tripTitle={tripFilter === 'all' ? titles.get(entry.trip_id) : undefined} /></div>)}
         </section>
       ))}
       {entries.data && trips.data && visible.length === 0 ? (

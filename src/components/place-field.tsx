@@ -13,31 +13,35 @@ type Props = {
   disabled?: boolean;
 };
 
-/** Search-as-you-type for a place (via the backend's /api/places/search), or the chosen place with a remove button. */
+/** Search-as-you-type for a place (via the backend's /api/places/lookup), or the chosen place with a remove button. */
 export function PlaceField({ label = 'Place', value, onChange, near, placeholder = 'Search a hotel, museum, address…', disabled = false }: Props) {
   const id = useId();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<PlaceResult[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
+  const [searchStatus, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [error, setError] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
 
   // Wait until typing pauses, then search; a newer search cancels the older one.
+  // Under two characters there is no search, whatever the last one returned.
+  const status = query.trim().length >= 2 ? searchStatus : 'idle';
+  const nearLat = near?.lat;
+  const nearLng = near?.lng;
   useEffect(() => {
     const text = query.trim();
-    if (text.length < 2) { setResults([]); setStatus('idle'); return; }
+    if (text.length < 2) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       setStatus('loading');
-      const bias = near ? `&lat=${near.lat.toFixed(4)}&lng=${near.lng.toFixed(4)}` : '';
-      api<PlaceResult[]>(`/places/search?q=${encodeURIComponent(text)}${bias}`, { signal: controller.signal })
+      const bias = nearLat !== undefined && nearLng !== undefined ? `&lat=${nearLat.toFixed(4)}&lng=${nearLng.toFixed(4)}` : '';
+      api<PlaceResult[]>(`/places/lookup?q=${encodeURIComponent(text)}${bias}`, { signal: controller.signal })
         .then((found) => { setResults(found); setActive(0); setOpen(true); setStatus('idle'); })
         .catch((cause: Error) => { if (cause.name !== 'AbortError') { setStatus('error'); setError(cause.message); } });
     }, 350);
     return () => { window.clearTimeout(timer); controller.abort(); };
-  }, [query, near?.lat, near?.lng]);
+  }, [query, nearLat, nearLng]);
 
   useEffect(() => {
     const close = (event: MouseEvent) => { if (!box.current?.contains(event.target as Node)) setOpen(false); };

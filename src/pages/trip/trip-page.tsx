@@ -3,20 +3,23 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TripFormSheet } from '../../components/trip-form';
 import { TripCover } from '../../components/trip-cover';
 import { Card } from '../../components/card';
-import { DataStatus, EmptyState, Icon, IconButton, ProgressBar, Screen, Segmented } from '../../components/ui';
+import { Alert, DataStatus, EmptyState, Icon, IconButton, ProgressBar, Screen, Segmented } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
 import { daysBetween, formatDateRange, formatMoney, spentIn, tripCountdown } from '../../lib/format';
 import { useApi } from '../../lib/hooks';
 import type { Activity, DiaryEntry, Expense, Member, Trip } from '../../lib/types';
+import { CoverButton } from './cover-button';
 import { DiaryTab } from './diary-tab';
 import { ExpensesTab } from './expenses-tab';
+import { ListsTab } from './lists-tab';
 import { PeopleTab } from './people-tab';
 import { PlanTab } from './plan-tab';
 
-type Tab = 'plan' | 'expenses' | 'diary' | 'people';
+type Tab = 'plan' | 'expenses' | 'lists' | 'diary' | 'people';
 const TABS = [
   { value: 'plan', label: 'Plan' },
   { value: 'expenses', label: 'Spent' },
+  { value: 'lists', label: 'Lists' },
   { value: 'diary', label: 'Diary' },
   { value: 'people', label: 'People' },
 ] as const;
@@ -28,6 +31,7 @@ export function TripPage() {
   const [params, setParams] = useSearchParams();
   const tab = (TABS.some((t) => t.value === params.get('tab')) ? params.get('tab') : 'plan') as Tab;
   const [editing, setEditing] = useState(false);
+  const [coverError, setCoverError] = useState<string | null>(null);
 
   const trip = useApi<Trip>(`/trips/${id}`);
   const activities = useApi<Activity[]>(`/activities?trip_id=${id}&limit=100`);
@@ -58,7 +62,10 @@ export function TripPage() {
       eyebrow={t.destination}
       title={t.title}
       action={t.role === 'owner' ? <IconButton icon="edit" label="Edit trip" onClick={() => setEditing(true)} /> : <span className="pill">{t.role}</span>}>
-      <TripCover id={t.id} destination={t.destination} height={170} label={tripCountdown(t)} />
+      <TripCover id={t.id} destination={t.destination} height={190} label={tripCountdown(t)} coverUrl={t.cover_url}>
+        {t.role === 'owner' ? <CoverButton trip={t} onChanged={trip.setData} onError={setCoverError} /> : null}
+      </TripCover>
+      <Alert error>{coverError}</Alert>
 
       <div className="facts">
         <Fact icon="calendar_today" label={formatDateRange(t.start_date, t.end_date)} detail={`${days} day${days === 1 ? '' : 's'}`} />
@@ -71,6 +78,7 @@ export function TripPage() {
       <Segmented segments={TABS} value={tab} onChange={(value) => setParams(value === 'plan' ? {} : { tab: value }, { replace: true })} />
       {tab === 'plan' ? <PlanTab trip={t} canEdit={canEdit} state={activities} /> : null}
       {tab === 'expenses' ? <ExpensesTab trip={t} canEdit={canEdit} me={user!.id} state={expenses} members={members.data ?? []} /> : null}
+      {tab === 'lists' ? <ListsTab trip={t} me={user!.id} members={members.data ?? []} /> : null}
       {tab === 'diary' ? <DiaryTab trip={t} me={user!.id} state={entries} members={members.data ?? []} /> : null}
       {tab === 'people' ? <PeopleTab trip={t} me={user!.id} state={members} onLeft={() => navigate('/trips')} /> : null}
 

@@ -1,30 +1,43 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState, type SetStateAction } from 'react';
 import { api } from './api';
 
-/** Loads `path` from the API and reloads it when the path changes or on `reload()`. */
+type Result<T> = { key: string | null; path: string | null; data: T | null; error: Error | null };
+
+/**
+ * Loads `path` from the API and reloads it when the path changes or on `reload()`.
+ * While reloading the same path the old data stays on screen; a new path starts empty.
+ */
 export function useApi<T>(path: string | null) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<Error | null>(null);
-  const [loading, setLoading] = useState(Boolean(path));
   const [version, setVersion] = useState(0);
-  const loaded = useRef<string | null>(null);
+  const [result, setResult] = useState<Result<T>>({ key: null, path: null, data: null, error: null });
+  const key = path ? `${path}#${version}` : null;
 
   useEffect(() => {
     if (!path) return;
     const controller = new AbortController();
-    // Keep showing old data during a reload of the same path; clear it for a new one.
-    if (loaded.current !== path) setData(null);
-    setLoading(true);
-    setError(null);
+    const requestKey = `${path}#${version}`;
     api<T>(path, { signal: controller.signal })
-      .then((result) => { setData(result); loaded.current = path; })
-      .catch((cause: Error) => { if (cause.name !== 'AbortError') setError(cause); })
-      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+      .then((data) => setResult({ key: requestKey, path, data, error: null }))
+      .catch((cause: Error) => {
+        if (cause.name !== 'AbortError') setResult((current) => ({ key: requestKey, path, data: current.path === path ? current.data : null, error: cause }));
+      });
     return () => controller.abort();
   }, [path, version]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
-  return { data, error, loading, reload, setData };
+  /** Changes the loaded data locally, e.g. after saving something. */
+  const setData = useCallback((action: SetStateAction<T | null>) => {
+    setResult((current) => ({ ...current, data: typeof action === 'function' ? (action as (value: T | null) => T | null)(current.data) : action }));
+  }, []);
+
+  const samePath = result.path === path;
+  return {
+    data: samePath ? result.data : null,
+    error: samePath && result.key === key ? result.error : null,
+    loading: Boolean(key) && result.key !== key,
+    reload,
+    setData,
+  };
 }
 
 export type ApiState<T> = ReturnType<typeof useApi<T>>;

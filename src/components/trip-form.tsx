@@ -5,12 +5,16 @@ import { todayISO } from '../lib/format';
 import type { Trip } from '../lib/types';
 import { Alert, Button, Sheet, TextArea, TextField } from './ui';
 
-type Props = { trip?: Trip; onClose: () => void; onSaved: (trip: Trip) => void; onDeleted?: () => void };
+type Props = {
+  trip?: Trip; onClose: () => void; onSaved: (trip: Trip) => void; onDeleted?: () => void;
+  /** Pre-fills a new trip's destination, e.g. "Plan a trip to Portugal" from the map. */
+  destination?: string;
+};
 
 /** Create or edit a trip. Only the owner edits; the currency change re-prices every expense on the server. */
-export function TripFormSheet({ trip, onClose, onSaved, onDeleted }: Props) {
+export function TripFormSheet({ trip, onClose, onSaved, onDeleted, destination: suggested }: Props) {
   const [title, setTitle] = useState(trip?.title ?? '');
-  const [destination, setDestination] = useState(trip?.destination ?? '');
+  const [destination, setDestination] = useState(trip?.destination ?? suggested ?? '');
   const [start, setStart] = useState(trip?.start_date ?? addDaysISO(todayISO(), 30));
   const [end, setEnd] = useState(trip?.end_date ?? addDaysISO(todayISO(), 36));
   const [budget, setBudget] = useState(trip ? String(trip.budget) : '');

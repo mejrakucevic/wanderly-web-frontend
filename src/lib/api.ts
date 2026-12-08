@@ -66,3 +66,18 @@ export async function download(path: string, fallbackName: string) {
   link.click();
   URL.revokeObjectURL(url);
 }
+
+/** Signed file links from the API are relative ("/api/storage/…"); this makes them absolute. */
+export const fileUrl = (url: string | null | undefined) => (url ? `${BASE}${url}` : null);
+
+/** Uploads an image as the request body (e.g. to /storage/avatars) and returns the JSON answer. */
+export async function uploadImage<T>(path: string, image: Blob): Promise<T> {
+  const response = await fetch(`${BASE}/api${path}`, {
+    method: 'POST',
+    headers: { 'Content-Type': image.type, Authorization: `Bearer ${tokenStore.get() ?? ''}` },
+    body: image,
+  }).catch(() => { throw new ApiError(0, 'Can’t reach the server. Check your connection and try again.'); });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new ApiError(response.status, data?.error ?? `Upload failed (${response.status}).`);
+  return data as T;
+}

@@ -22,14 +22,18 @@ export function Button({ loading = false, variant = 'primary', small = false, ic
   );
 }
 
-type IconButtonProps = { icon: string; label: string; onClick?: () => void; to?: string; variant?: 'plain' | 'primary' | 'danger'; small?: boolean };
+type IconButtonProps = {
+  icon: string; label: string; onClick?: () => void; to?: string; variant?: 'plain' | 'primary' | 'danger'; small?: boolean;
+  /** Submits the surrounding form, e.g. the + next to an "add item" field. */
+  submit?: boolean;
+};
 
 /** Round icon-only button; `label` is read by screen readers and shown as a tooltip. */
-export function IconButton({ icon, label, onClick, to, variant = 'plain', small = false }: IconButtonProps) {
+export function IconButton({ icon, label, onClick, to, variant = 'plain', small = false, submit = false }: IconButtonProps) {
   const className = `icon-btn ${variant === 'plain' ? '' : variant} ${small ? 'sm' : ''}`;
   const glyph = <Icon name={icon} size={small ? 18 : 22} />;
   if (to) return <Link to={to} className={className} aria-label={label} title={label}>{glyph}</Link>;
-  return <button type="button" className={className} aria-label={label} title={label} onClick={onClick}>{glyph}</button>;
+  return <button type={submit ? 'submit' : 'button'} className={className} aria-label={label} title={label} onClick={onClick}>{glyph}</button>;
 }
 
 export function BackButton({ fallback }: { fallback: string }) {

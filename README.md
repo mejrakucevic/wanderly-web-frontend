@@ -1,19 +1,19 @@
 # Wanderly web (frontend)
 
-The website for Wanderly: plan trips, split costs with friends and keep a travel diary. It looks like the Wanderly mobile app (same colors, cards and screens) and talks to the **Wanderly web backend** (`wanderly-backend`, Node + MongoDB).
+The website for Wanderly: plan trips, split costs with friends and keep a travel diary. It looks like the Wanderly mobile app: the same purple colors (always the app's dark theme), cards and screens. It talks to the **Wanderly web backend** (`wanderly-backend`, Node + MongoDB).
 
 React 19, Vite and TypeScript, with no UI library.
 
 ## Start
 
-You need the backend running on `http://localhost:3000` (see its README).
+You need the backend running on `http://localhost:3001` (see its README).
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-In development, Vite forwards every `/api` request to `http://localhost:3000`, so the browser sees one origin.
+In development, Vite forwards every `/api` request to `http://localhost:3001`, so the browser sees one origin.
 
 | Script | What it does |
 | --- | --- |
@@ -21,6 +21,8 @@ In development, Vite forwards every `/api` request to `http://localhost:3000`, s
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run preview` | Serve the production build locally |
 | `npm run typecheck` | Type check only |
+| `npm run lint` | ESLint, including the React hooks rules |
+| `npm test` | Unit tests (Vitest) for the logic in `src/lib` |
 
 ### Production
 
@@ -28,15 +30,27 @@ Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend's address, e
 
 The site is a single-page app, so the host must serve `index.html` for every path (`/trips/...`, `/invite/...`, `/share/...`).
 
+## Navigation
+
+The main sections are **Map · Passport · Explore · Trips · Friends**, the same as in the app. On phones they are in a floating bar at the bottom; on wide screens they are in the top bar. A highlight slides to the selected one. **Profile** opens from the round avatar at the top left.
+
+Motion is calm and short: panels fade up in about 220 ms, and list cards appear one after another (60 ms apart). With the system setting "reduce motion", nothing moves.
+
 ## Pages
 
 | Path | Page |
 | --- | --- |
 | `/sign-in` | Log in or create an account |
-| `/trips` | My trips: search, Upcoming / Past / All, plan a new trip |
-| `/trips/:id` | A trip: cover, dates, budget bar, and four tabs (below) |
-| `/diary`, `/diary/:id` | All diary entries grouped by month; one entry, with its place on a map |
-| `/profile` | Account, stats, change password, download my data, delete account |
+| `/map` | Home after signing in: a world map of my countries with a legend ("N visited · N want to go"). Click a country, or search for it, to open its panel (below) |
+| `/passport` | My travel passport (below): data page, world map, totals, stamps, my countries and continents, and Share |
+| `/explore` | Explore: country search, a numbered carousel of 8 featured destinations, theme filters (Nature, Adventure, Beach, Culture, City break) that show a 2-column grid, your wishlist countries, and "Coming up in your wishlist" holidays |
+| `/explore/countries/:code` | A country: large photo with the title, fact tiles (Capital, Population, Languages, Currency), weather with local time, Want to go / Show on map, About with "Read more on Wikipedia", public holidays, "Plan a trip to …" |
+| `/explore/places/:title?country=JP` | A featured place: photo, weather, text, "Plan a trip", "Explore {country}" |
+| `/trips` | My trips: search, Upcoming / Past / All, plan a new trip. The second segment, `/trips?view=diary`, is the diary |
+| `/friends` | People you share trips with (being ported from the app) |
+| `/trips/:id` | A trip: cover photo (the owner can add or change it), dates, budget bar, and five tabs (below) |
+| `/diary/:id` | One diary entry: photo gallery, text, and its place on a map (`/diary` opens the Diary segment of Trips) |
+| `/profile` | Account, profile photo, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
 | `/share/:token` | Public, read-only trip page (no sign-in) |
 
@@ -50,6 +64,11 @@ The trip tabs:
   - Spending in any currency, converted into the trip currency with the day's rate. You can also type your own rate.
   - Who paid, and how the cost is split: equally, by amounts or by percent.
   - Balances, the suggested paybacks, and "Mark as paid".
+- **Lists:** packing and to-do lists.
+  - Start from templates (Essentials, Beach, City break, Winter and ski, Hiking and camping, Business trip, Before you go), which can be combined.
+  - Tick items off, add items, hide ticked items, or untick everything to pack for the way home.
+  - A shared list is for the whole trip. Click an item to change it or assign it to someone; a viewer can tick off items assigned to them.
+  - A personal list ("Only me") is visible only to you.
 - **Diary:** your entries for the trip, and entries other members shared with the trip.
 - **People:**
   - Everyone can see the members, and members can leave.
@@ -80,3 +99,37 @@ What you see depends on your role. Viewers get read-only forms, and only the own
   - The public OSM tile servers are meant for light use, so a public site should use a tile provider. Set it with `VITE_MAP_TILES` and `VITE_MAP_ATTRIBUTION` (see `.env.example`).
   - Place search goes through the backend (`/api/places/search`), which caches results.
 - **Icons** are [Material Symbols Rounded](https://fonts.google.com/icons), the same names the app uses on the web. Only the icons the site needs are loaded: when you use a new icon, add its name to the sorted `icon_names` list in `index.html`.
+
+### Profile photo
+
+On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
+
+### Trip cover and diary photos
+
+Photos are JPEG, PNG or WebP, at most 10 MB. Before uploading, the browser sizes them down (longer side at most 2048 px, as JPEG, which also drops EXIF data). They go into your own folder of the trip: `POST /api/storage/trip-photos?trip_id=…`.
+
+- **Cover:** only the trip owner sees **Add cover photo / Change cover** on the trip page. The photo is uploaded, then set with `PATCH /api/trips/:id { cover_image_path }`; the server deletes the old cover. The trip page and the trip cards show it under a dark shade so the text stays readable. Trips without a cover keep their colored cover, and so does a cover whose link fails to load.
+- **Diary photos:** the entry form has a **Photos · N of 10** row with thumbnails (each with a remove button) and **Add photos**. New photos are uploaded only when you save, and photos you took out are deleted then (`DELETE /api/diary-entries/:id/photos/:photoId`, which also deletes the file). If a photo fails, the entry is still saved and **Save** tries the rest again.
+- **Gallery:** the entry page shows the photos one at a time; swipe or scroll sideways, or use the arrows, and click a photo to open it full size. The author sees **Add photos** on an entry without photos. Smooth scrolling is turned off with "reduce motion".
+- Links to photos are short-lived signed links from the API (`cover_url`, a photo's `url`); nothing is public.
+
+### World map and Passport
+
+- **Passport:**
+  - **Opening:** each time it opens, a purple cover (gold frame, crest, "PASSPORT") swings open around its left edge like a book (900 ms after 250 ms). Then the sections slide up one by one and the progress bars fill.
+  - **Data page:** a purple band with "WANDERLY · PASSPORT" and a short ID, your photo or initial in a gold frame, name, email, "Traveller since" (read from the account ID), the counts, and two machine-readable lines.
+  - **Stamps:** one per visited country, three per row. Each has an ink color per continent, and a tilt (−8°…8°) and round/square shape that come from a hash of the country code, so they never change. Stamps are pressed on one by one, and clicking one opens the country on the map (`/map?country=JP`).
+  - **Share:** shares "I've been to X of 195 countries (Y% of the world) 🌍 Tracked with Wanderly.", or copies it where sharing is not available.
+  - **Reduce motion:** no cover and no animations.
+
+- **Country panel** (same order as the app): flag, name and continent; a big orange **Visited** button whose ⋯ offers "Move to Want to go" and "Remove from my countries"; **Want to go** (tap again to remove); "Explore {country}"; **Cities** (below); your trips there; and "Plan a trip to {country}", which opens the new-trip form with the destination filled in.
+- **Cities:**
+  - The panel lists your cities in that country: orange check for visited, pink heart for "Want to go". Each has a menu to move it to the other list or remove it.
+  - "Add a city in {country}" opens a search for cities and towns in that country (`GET /api/places/search`, ranked near the capital). It has a "Been there | Want to go" switch and credits "Places © OpenStreetMap contributors".
+  - Adding a visited city also marks its country as visited.
+  - Your cities appear as small dots on the map, and the passport counts the visited ones.
+- **Place pins on plan items** use the any-place search, `GET /api/places/lookup`.
+
+- **Country shapes** come from [Natural Earth](https://www.naturalearthdata.com) through the `world-atlas` package (public domain), drawn with Leaflet without map tiles. They load only when a map is opened.
+- **Counting:** the countries counted towards "of 195", and their continents, are the same lists the mobile app uses (`src/lib/countries.ts`). Territories such as Greenland can be marked too, but they are not counted.
+- **Flag emojis:** Windows shows them as two letters, so on Windows a small flag font loads from `public/fonts/TwemojiCountryFlags.woff2` (Twemoji, CC-BY 4.0, via `country-flag-emoji-polyfill`).

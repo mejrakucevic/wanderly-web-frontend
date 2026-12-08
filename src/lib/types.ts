@@ -13,6 +13,8 @@ export type Trip = {
   end_date: string;
   description: string | null;
   cover_image_path: string | null;
+  /** Signed link to the cover photo, or null for the colored placeholder. */
+  cover_url: string | null;
   budget: number;
   currency: string;
   role: Role;
@@ -94,12 +96,73 @@ export type ShareLink = {
   expires_at: string | null; view_count: number; last_viewed_at: string | null; created_at: string; token?: string;
 };
 export type PublicTrip = {
-  trip: Pick<Trip, 'title' | 'destination' | 'start_date' | 'end_date' | 'description' | 'cover_image_path'>;
+  trip: Pick<Trip, 'title' | 'destination' | 'start_date' | 'end_date' | 'description' | 'cover_image_path' | 'cover_url'>;
   plan: Pick<Activity, 'category' | 'icon' | 'title' | 'description' | 'activity_date' | 'end_date' | 'start_time' | 'place'>[] | null;
   diary: Pick<DiaryEntry, 'title' | 'content' | 'entry_date' | 'place'>[] | null;
 };
-export type Country = { id: string; country_code: string; status: 'visited' | 'wishlist'; visited_at: string | null };
+/** A photo in a diary entry; `url` is a signed link (about an hour). */
+export type DiaryPhoto = { id: string; entry_id: string; user_id: string; storage_path: string; sort_order: number; url: string | null; created_at: string };
+export type Country = { id: string; country_code: string; status: 'visited' | 'wishlist'; visited_at: string | null; created_at?: string };
 
 /** A pinned place on a plan item or diary entry. */
 export type Place = { name: string; address?: string | null; lat: number; lng: number; country_code?: string | null; provider_id?: string | null };
 export type PlaceResult = Place & { provider_id: string; kind: string | null };
+
+/** A packing or to-do list of a trip. `personal` lists are only for their creator. */
+export type ChecklistItem = {
+  id: string;
+  text: string;
+  checked: boolean;
+  quantity: number;
+  category: string | null;
+  assigned_to: string | null;
+  checked_by: string | null;
+  checked_at: string | null;
+};
+export type Checklist = {
+  id: string;
+  trip_id: string;
+  user_id: string;
+  title: string;
+  kind: 'packing' | 'todo';
+  personal: boolean;
+  items: ChecklistItem[];
+  can_edit: boolean;
+  created_at: string;
+};
+export type ChecklistTemplate = {
+  id: string;
+  title: string;
+  kind: 'packing' | 'todo';
+  description: string;
+  items: { text: string; category: string; quantity?: number }[];
+};
+
+/** A city I have been to or want to visit (OpenStreetMap place). */
+export type City = {
+  id: string;
+  place_id: string;
+  name: string;
+  country_code: string;
+  region: string | null;
+  latitude: number;
+  longitude: number;
+  status: 'visited' | 'wishlist';
+  visited_at: string | null;
+  created_at: string;
+};
+/** A result of the city search (GET /api/places/search). */
+export type CityResult = Pick<City, 'place_id' | 'name' | 'country_code' | 'region' | 'latitude' | 'longitude'>;
+
+/** Explore (GET /api/explore/...), same shapes as the app's backend. */
+export type Weather = { temperature_c: number; text: string; emoji: string; local_time: string; timezone: string | null };
+export type WikiSummary = { title: string; description: string | null; extract: string | null; image: string | null; thumbnail: string | null; url: string | null };
+export type Holiday = { date: string; name: string; local_name: string; country_code: string };
+export type ExploreCountry = {
+  code: string; name: string; capital: string | null; capital_coordinates: { latitude: number; longitude: number } | null;
+  population: number | null; languages: string[]; currencies: string[];
+  about: WikiSummary | null; weather: Weather | null; holidays: Holiday[]; sources: string[];
+};
+export type ExplorePlace = WikiSummary & { weather: Weather | null; sources: string[] };
+export type Destination = { title: string; country_code: string; theme: string; name: string; description: string | null; extract: string | null; image: string | null; url: string | null };
+export type Featured = { themes: { id: string; label: string; emoji: string }[]; destinations: Destination[]; sources: string[] };
