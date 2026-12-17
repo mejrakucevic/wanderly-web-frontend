@@ -149,6 +149,20 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 /* Feedback */
 .alert { border-radius: var(--r-small); padding: 12px var(--s3); background: var(--accent); }
 .error-text { color: var(--danger); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.stack-xs { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* AI assistant */
+.ai-card { flex-direction: row; align-items: center; gap: var(--s3); color: inherit; text-decoration: none; }
+.ai-thinking { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); color: var(--primary); }
+.idea-chip { border: 1px solid var(--border); border-radius: var(--r-pill); background: transparent; color: var(--primary); padding: 6px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.idea-chip:hover { border-color: var(--primary); }
+.chat { display: flex; flex-direction: column; gap: var(--s2); }
+.bubble { max-width: 88%; padding: 10px 14px; border-radius: 14px; line-height: 22px; }
+.bubble.mine { align-self: flex-end; background: var(--primary); color: var(--on-primary); }
+.bubble.theirs { align-self: flex-start; background: var(--element); }
+.suggestion { flex-direction: row; align-items: center; gap: var(--s3); text-align: left; font: inherit; color: inherit; border: 1px solid transparent; cursor: pointer; }
+.suggestion.selected { border-color: var(--primary); }
+.suggestion:disabled { cursor: default; }
 /* Feed and people */
 .person-avatar { border-radius: 50%; overflow: hidden; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: var(--on-primary); font-weight: 800; }
 .person-avatar img { width: 100%; height: 100%; object-fit: cover; }

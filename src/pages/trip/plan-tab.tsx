@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ActivityFormSheet } from '../../components/activity-form';
 import { Card } from '../../components/card';
 import { PlacesMap, type MapPin } from '../../components/map';
@@ -48,6 +49,16 @@ export function PlanTab({ trip, canEdit, state }: { trip: Trip; canEdit: boolean
         <PlanSection key={category.id} trip={trip} category={category} canEdit={canEdit} selected={selected}
           items={sorted.filter((a) => a.category === category.id)} onOpen={setEditing} />
       ))}
+      <Link to={`/trips/${trip.id}/ai${canEdit ? '' : '?mode=ask'}`} className="card ai-card">
+        <Icon name="auto_awesome" size={24} className="primary-text" />
+        <span className="flex stack-xs">
+          <span className="small-bold">{canEdit ? 'Plan with AI' : 'Ask the AI'}</span>
+          <span className="small muted">{canEdit
+            ? 'Get ideas for every day of the trip and add the ones you like, or ask anything about your trip.'
+            : 'Ask what is planned, what to pack or what to see.'}</span>
+        </span>
+        <Icon name="chevron_right" size={20} className="muted" />
+      </Link>
       {editing ? (
         <ActivityFormSheet trip={trip} category={editing.category} item={editing.item} readOnly={!canEdit} near={centerOf(pins)}
           onClose={() => setEditing(null)} onChanged={state.reload} />

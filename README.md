@@ -50,6 +50,7 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | `/friends` | **Feed**: diary entries other travelers posted, newest first, with photos ("Show older posts" loads more). **People** (`?view=people`): find people who have posted, by name or @username |
 | `/people/:id` | Someone's public profile: photo, name, @username, bio and their posts |
 | `/trips/:id` | A trip: cover photo (the owner can add or change it), dates, budget bar, and five tabs (below) |
+| `/trips/:id/ai` | AI assistant for a trip: **Plan my trip** (owner and editors) and **Ask** (`?mode=ask`, everyone in the trip) |
 | `/diary/:id` | One diary entry: photo gallery, text, and its place on a map (`/diary` opens the Diary segment of Trips) |
 | `/profile` | Account, profile photo, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
@@ -105,6 +106,16 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 ### Profile photo
 
 On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
+
+### AI trip planner and assistant
+
+Ported from the app (`97f64f3`). The Plan tab ends with **Plan with AI** (viewers: **Ask the AI**), which opens `/trips/:id/ai`.
+
+- **Plan my trip:** optional wishes ("Museums, cheap food, a day trip to the coast…"), then **Suggest a plan**. Every suggestion starts selected; click to (un)select, then **Add N to plan**, which saves them through the normal plan endpoint. Editors and the owner land here.
+- **Ask:** a chat about the trip with starter questions. Editors and the owner also get proposals, added one at a time. The conversation stays in this browser tab (`sessionStorage`, the last 20 messages); the server stores nothing. **New chat** clears it.
+- **Waiting:** the site waits up to 90 seconds and shows "Planning your trip… 12 s" (after 15 s: "This can take up to a minute.").
+- The page always shows: "Uses Google Gemini. Your trip details (destination, dates, budget, plan) are sent to Google, never your email or friends’ names. AI can be wrong: check prices and opening hours."
+- Needs `GEMINI_API_KEY` on the backend; without it the page shows the backend's message.
 
 ### Feed and people (website only for now)
 

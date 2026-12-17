@@ -10,6 +10,7 @@ import { ExploreCountryPage } from './pages/explore-country';
 import { ExplorePlacePage } from './pages/explore-place';
 import { FriendsPage } from './pages/friends';
 import { PersonPage } from './pages/person';
+import { TripAiPage } from './pages/trip-ai';
 import { InvitePage } from './pages/invite';
 import { MapPage } from './pages/map';
 import { PassportPage } from './pages/passport';
@@ -58,6 +59,7 @@ export function App() {
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/people/:id" element={<PersonPage />} />
         <Route path="/trips/:id" element={<TripPage />} />
+        <Route path="/trips/:id/ai" element={<TripAiPage />} />
         <Route path="/diary" element={<Navigate to="/trips?view=diary" replace />} />
         <Route path="/diary/:id" element={<EntryPage />} />
         <Route path="/profile" element={<ProfilePage />} />
