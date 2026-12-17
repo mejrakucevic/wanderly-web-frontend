@@ -51,6 +51,7 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | `/people/:id` | Someone's public profile: photo, name, @username, bio and their posts |
 | `/trips/:id` | A trip: cover photo (the owner can add or change it), dates, budget bar, and five tabs (below) |
 | `/trips/:id/ai` | AI assistant for a trip: **Plan my trip** (owner and editors) and **Ask** (`?mode=ask`, everyone in the trip) |
+| `/trips/:id/capsules` | A trip's time capsules: seal a message for later, add yours, break the seal on the day |
 | `/diary/:id` | One diary entry: photo gallery, text, and its place on a map (`/diary` opens the Diary segment of Trips) |
 | `/profile` | Account, profile photo, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
@@ -106,6 +107,16 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 ### Profile photo
 
 On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
+
+### Time capsules
+
+Ported from the app (`69a1cfb`). The trip's Diary tab has a **Time capsules** card ("Seal a message for your future selves", "2 sealed, waiting for their day" or "1 open and ready to read"), which opens `/trips/:id/capsules`.
+
+- **Sealed** capsules show a lock, the countdown and date ("Opens in 12 months · Dec 12, 2027"), who added something, and **Add my message** if you haven't yet. Nobody can read them before the day, not even the author: the API never sends sealed messages or photos.
+- **Open** capsules show a glowing seal and **Break the seal**, which reveals the messages one after another.
+- **The form** has the message ("What made you laugh today? What do you hope is different by then?"), a photo, an optional name (default "To our future selves") and the opening day: In 6 months / In a year / Trip anniversary (only while still ahead) / In 5 years, or any day from tomorrow up to 10 years.
+- **⋯ menu:** "Take my message out" (while sealed) and "Delete capsule" (whoever started it, or the trip owner).
+- Animations are off with "reduce motion".
 
 ### AI trip planner and assistant
 

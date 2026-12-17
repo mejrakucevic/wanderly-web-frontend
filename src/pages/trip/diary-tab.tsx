@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CapsuleCard } from '../../components/capsule-card';
 import { EntryCard } from '../../components/cards';
 import { EntryFormSheet } from '../../components/entry-form';
 import { Button, DataStatus, EmptyState } from '../../components/ui';
@@ -14,6 +15,7 @@ export function DiaryTab({ trip, me, state, members }: { trip: Trip; me: string;
   return (
     <div className="stack">
       <Button icon="edit" onClick={() => setWriting(true)}>Write a diary entry</Button>
+      <CapsuleCard tripId={trip.id} />
       <DataStatus loading={state.loading && !state.data} error={state.error} onRetry={state.reload} />
       {entries.map((entry) => <EntryCard key={entry.id} entry={entry} tripTitle={author(entry.user_id)} />)}
       {state.data && entries.length === 0 ? (
