@@ -9,6 +9,7 @@ export function useFeed(author?: string) {
   const key = author ?? '';
   const [state, setState] = useState<{ key: string; posts: FeedPost[]; done: boolean; error: Error | null } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [version, setVersion] = useState(0);
 
   const fetchPage = useCallback((before?: string) => {
     const params = new URLSearchParams({ limit: String(PAGE) });
@@ -24,7 +25,7 @@ export function useFeed(author?: string) {
       (error: Error) => { if (active) setState({ key, posts: [], done: true, error }); },
     );
     return () => { active = false; };
-  }, [fetchPage, key]);
+  }, [fetchPage, key, version]);
 
   const current = state?.key === key ? state : null;
 
@@ -41,5 +42,5 @@ export function useFeed(author?: string) {
     }
   }
 
-  return { posts: current?.posts ?? null, done: current?.done ?? false, error: current?.error ?? null, loading: !current, loadingMore: busy, loadMore };
+  return { reload: () => setVersion((v) => v + 1), posts: current?.posts ?? null, done: current?.done ?? false, error: current?.error ?? null, loading: !current, loadingMore: busy, loadMore };
 }

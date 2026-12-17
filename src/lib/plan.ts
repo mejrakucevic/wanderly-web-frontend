@@ -41,6 +41,16 @@ export function planCategory(id: string): PlanCategory {
   return PLAN_CATEGORIES.find((category) => category.id === id) ?? PLAN_CATEGORIES[PLAN_CATEGORIES.length - 1];
 }
 
+const DEFAULT_TITLES: Record<ActivityCategory, string> = { stay: 'Stay', transport: 'Transport', activity: 'Activity', food: 'Food & drinks', other: 'Other' };
+
+/** The name used when none is typed (like the app): the chosen icon ("Train"), else the place, else the section ("Transport"). */
+export function defaultPlanTitle(categoryId: string, icon: string | null, placeName?: string | null) {
+  const category = planCategory(categoryId);
+  return category.icons.find((choice) => choice.id === icon)?.label
+    ?? (placeName?.trim() || null)
+    ?? DEFAULT_TITLES[category.id];
+}
+
 /** The symbol for a plan item: the icon the user picked, or its section's default. */
 export function planItemSymbol(item: { category: string; icon?: string | null }): string {
   const category = planCategory(item.category);

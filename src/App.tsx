@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { MainNav } from './components/main-nav';
+import { Toaster } from './components/toaster';
 import { Spinner } from './components/ui';
 import { ProfileAvatar } from './components/user-avatar';
 import { useAuth } from './lib/auth';
@@ -42,6 +43,7 @@ function SignedIn() {
         <MainNav />
       </header>
       <Outlet />
+      <Toaster />
     </div>
   );
 }

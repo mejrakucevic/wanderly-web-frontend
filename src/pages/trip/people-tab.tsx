@@ -1,81 +1,169 @@
 import { useState } from 'react';
 import { Card } from '../../components/card';
-import { Alert, Button, ChipGroup, DataStatus, Icon, IconButton, SectionHeader, TextField } from '../../components/ui';
+import { Alert, Button, DataStatus, Icon, IconButton, SectionHeader, Sheet, TextField } from '../../components/ui';
 import { api, errorMessage } from '../../lib/api';
 import { formatDate, personName } from '../../lib/format';
 import { useApi, type ApiState } from '../../lib/hooks';
 import type { Invite, Member, ShareLink, Trip } from '../../lib/types';
 import { coverFor } from '../../components/trip-cover';
 
-const ROLES = [
-  { value: 'editor', label: 'Can edit' },
-  { value: 'viewer', label: 'Can view' },
-] as const;
 const ROLE_LABEL = { owner: 'Owner', editor: 'Can edit', viewer: 'Can view' } as const;
+const inviteUrl = (token: string) => `${window.location.origin}/invite/${token}`;
 
+/**
+ * Who is in the trip, with one clear action: invite friends (like the app). The owner clicks a
+ * person to change their role or remove them; open invite links and "follow my trip" links sit
+ * under "More sharing options".
+ */
 export function PeopleTab({ trip, me, state, onLeft }: { trip: Trip; me: string; state: ApiState<Member[]>; onLeft: () => void }) {
   const owner = trip.role === 'owner';
-  return (
-    <div className="stack">
-      <Members trip={trip} me={me} state={state} onLeft={onLeft} />
-      {owner ? <Invites trip={trip} /> : null}
-      {owner ? <ShareLinks trip={trip} /> : null}
-    </div>
-  );
-}
-
-function Members({ trip, me, state, onLeft }: { trip: Trip; me: string; state: ApiState<Member[]>; onLeft: () => void }) {
+  const invites = useApi<Invite[]>(owner ? `/trips/${trip.id}/invites` : null);
+  const [inviting, setInviting] = useState(false);
+  const [managing, setManaging] = useState<Member | null>(null);
+  const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const owner = trip.role === 'owner';
+  const members = state.data ?? [];
+  const alone = members.length <= 1;
 
   async function run(action: () => Promise<unknown>) {
     setError(null);
     try { await action(); } catch (cause) { setError(errorMessage(cause)); }
   }
-  const changeRole = (member: Member, role: string) =>
-    run(async () => { await api(`/trips/${trip.id}/members/${member.user_id}`, { method: 'PATCH', body: { role } }); state.reload(); });
-  const remove = (member: Member) => {
+  function remove(member: Member) {
     const leaving = member.user_id === me;
-    if (!window.confirm(leaving ? `Leave “${trip.title}”? You’ll need a new invite to come back.` : `Remove ${personName(member.email)} from this trip?`)) return;
+    const question = leaving ? `Leave “${trip.title}”? You’ll need a new invite to come back. Your diary entries stay yours.` : `Remove ${personName(member.email)}? They will no longer see this trip.`;
+    if (!window.confirm(question)) return;
+    setManaging(null);
     void run(async () => {
       await api(`/trips/${trip.id}/members/${member.user_id}`, { method: 'DELETE' });
       if (leaving) onLeft(); else state.reload();
     });
-  };
+  }
+  const open = (invites.data ?? []).filter((invite) => invite.max_uses === null || invite.uses < invite.max_uses);
 
   return (
-    <section className="stack">
-      <SectionHeader title="Travellers" detail={owner ? 'Invite friends to plan and split costs together.' : undefined} />
+    <div className="stack">
+      {owner ? (
+        <Card style={{ alignItems: 'center', textAlign: 'center', padding: 24, gap: 8 }} className="fade-in-up">
+          <span className="circle-icon big"><Icon name="group" size={26} /></span>
+          <strong style={{ fontSize: 18 }}>{alone ? 'Travelling with friends?' : 'Invite more friends'}</strong>
+          <span className="small muted">Plan together, split costs and keep a diary of the trip.</span>
+          <Button icon="person_add" onClick={() => setInviting(true)}>Invite friends</Button>
+        </Card>
+      ) : null}
       <DataStatus loading={state.loading && !state.data} error={state.error} onRetry={state.reload} />
-      {state.data ? (
+      {members.length ? (
         <Card style={{ gap: 0, paddingBlock: 8 }}>
-          {state.data.map((member) => {
+          {members.map((member, index) => {
             const cover = coverFor(member.user_id);
-            return (
-              <div key={member.user_id} className="list-row">
-                <div className="avatar" style={{ background: cover.background, color: cover.text }}>{(member.email ?? '?')[0]}</div>
-                <div className="flex">
-                  <div className="bold clamp-1">{member.user_id === me ? 'You' : personName(member.email)}</div>
-                  <div className="small muted clamp-1">{member.email ?? 'Account deleted'}</div>
-                </div>
-                {owner && member.role !== 'owner' ? (
-                  <>
-                    <select className="input" style={{ width: 'auto', minHeight: 40, padding: '6px 36px 6px 12px', fontSize: 14 }} aria-label={`Role of ${personName(member.email)}`}
-                      value={member.role} onChange={(e) => void changeRole(member, e.target.value)}>
-                      {ROLES.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
-                    </select>
-                    <IconButton icon="person_remove" label={`Remove ${personName(member.email)}`} variant="danger" small onClick={() => remove(member)} />
-                  </>
-                ) : (
-                  <span className="pill">{ROLE_LABEL[member.role]}</span>
-                )}
-              </div>
+            const canManage = owner && member.role !== 'owner';
+            const name = member.user_id === me ? 'You' : personName(member.email);
+            const content = (
+              <>
+                <span className="avatar" style={{ background: cover.background, color: cover.text }}>{(member.email ?? '?')[0]}</span>
+                <span className="flex stack-xs">
+                  <span className="bold clamp-1">{name}</span>
+                  <span className="small muted clamp-1">{ROLE_LABEL[member.role]}</span>
+                </span>
+                {canManage ? <Icon name="more_horiz" size={20} className="muted" /> : null}
+              </>
             );
+            return canManage ? (
+              <button key={member.user_id} type="button" className="list-row fade-in-up" style={{ animationDelay: `${index * 50}ms` }}
+                aria-label={`${name}, ${ROLE_LABEL[member.role]}. Change their role or remove them`} onClick={() => setManaging(member)}>{content}</button>
+            ) : <div key={member.user_id} className="list-row fade-in-up" style={{ animationDelay: `${index * 50}ms` }}>{content}</div>;
           })}
         </Card>
       ) : null}
       <Alert error>{error}</Alert>
-      {!owner ? <Button variant="danger" icon="logout" onClick={() => remove({ user_id: me, email: null, role: trip.role, joined_at: '' })}>Leave trip</Button> : null}
+      {owner ? (
+        <>
+          <button type="button" className="text-btn disclosure" aria-expanded={more} onClick={() => setMore((v) => !v)}>
+            More sharing options <Icon name={more ? 'expand_less' : 'expand_more'} size={18} />
+          </button>
+          {more ? (
+            <div className="stack fade-in">
+              <OpenInvites invites={open} onRevoke={(invite) => void run(async () => { await api(`/trips/${trip.id}/invites/${invite.id}`, { method: 'DELETE' }); invites.reload(); })} />
+              <ShareLinks trip={trip} />
+            </div>
+          ) : null}
+        </>
+      ) : (
+        <button type="button" className="text-btn disclosure danger-text" onClick={() => remove({ user_id: me, email: null, role: trip.role, joined_at: '' })}>Leave this trip</button>
+      )}
+      {inviting ? <InviteSheet trip={trip} onClose={() => setInviting(false)} onCreated={invites.reload} /> : null}
+      {managing ? (
+        <Sheet title={personName(managing.email)} onClose={() => setManaging(null)}>
+          <p className="small muted">{ROLE_LABEL[managing.role]} · {managing.email ?? 'Account deleted'}</p>
+          <Button variant="secondary" icon={managing.role === 'editor' ? 'visibility' : 'edit'} onClick={() => {
+            const member = managing;
+            setManaging(null);
+            void run(async () => { await api(`/trips/${trip.id}/members/${member.user_id}`, { method: 'PATCH', body: { role: member.role === 'editor' ? 'viewer' : 'editor' } }); state.reload(); });
+          }}>{managing.role === 'editor' ? 'Make view only' : 'Let them edit the plan'}</Button>
+          <Button variant="danger" icon="person_remove" onClick={() => remove(managing)}>Remove from trip</Button>
+        </Sheet>
+      ) : null}
+    </div>
+  );
+}
+
+/** "Invite friends": a group link (7 days) for any chat, shared with the Web Share API or copied. */
+function InviteSheet({ trip, onClose, onCreated }: { trip: Trip; onClose: () => void; onCreated: () => void }) {
+  const [busy, setBusy] = useState<'editor' | 'viewer' | null>(null);
+  const [link, setLink] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function make(role: 'editor' | 'viewer') {
+    setBusy(role);
+    setError(null);
+    try {
+      const created = await api<Invite>(`/trips/${trip.id}/invites`, { method: 'POST', body: { role, expires_in_days: 7, max_uses: null } });
+      onCreated();
+      if (!created.token) return;
+      const url = inviteUrl(created.token);
+      setLink(url);
+      const text = `Join my trip “${trip.title}” on Wanderly: ${url}`;
+      if (typeof navigator.share === 'function') await navigator.share({ title: trip.title, text }).catch(() => undefined);
+      else await navigator.clipboard?.writeText(url).catch(() => undefined);
+    } catch (cause) {
+      setError(errorMessage(cause));
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <Sheet title="Invite friends" onClose={onClose}>
+      <p className="small muted">Send a link in any chat. Everyone who opens it in the next 7 days can join.</p>
+      {link ? <CopyField label="Your invite link (shown only once)" url={link} /> : (
+        <div className="stack-sm">
+          <Button icon="edit_note" loading={busy === 'editor'} disabled={busy !== null} onClick={() => void make('editor')}>They can plan with me</Button>
+          <Button variant="secondary" icon="visibility" loading={busy === 'viewer'} disabled={busy !== null} onClick={() => void make('viewer')}>They can only look</Button>
+        </div>
+      )}
+      <Alert error>{error}</Alert>
+    </Sheet>
+  );
+}
+
+/** Invite links that still work, to revoke one that went to the wrong chat. */
+function OpenInvites({ invites, onRevoke }: { invites: Invite[]; onRevoke: (invite: Invite) => void }) {
+  return (
+    <section className="stack-sm">
+      <SectionHeader title="Open invite links" />
+      <Card style={{ gap: 0, paddingBlock: 8 }}>
+        {invites.length === 0 ? <p className="small muted" style={{ padding: '8px 0' }}>None right now. “Invite friends” makes one.</p> : null}
+        {invites.map((invite) => (
+          <div key={invite.id} className="list-row">
+            <span className="circle-icon"><Icon name="link" size={20} /></span>
+            <span className="flex stack-xs">
+              <span className="bold">{ROLE_LABEL[invite.role]}</span>
+              <span className="small muted">{invite.max_uses === null ? `${invite.uses} joined` : `${invite.uses} of ${invite.max_uses} used`} · until {formatDate(invite.expires_at, { day: 'numeric', month: 'short' })}</span>
+            </span>
+            <IconButton icon="link_off" label="Revoke invite link" variant="danger" small onClick={() => onRevoke(invite)} />
+          </div>
+        ))}
+      </Card>
     </section>
   );
 }
@@ -91,71 +179,6 @@ function CopyField({ label, url }: { label: string; url: string }) {
         {copied ? 'Copied' : 'Copy link'}
       </Button>
     </div>
-  );
-}
-
-function Invites({ trip }: { trip: Trip }) {
-  const invites = useApi<Invite[]>(`/trips/${trip.id}/invites`);
-  const [role, setRole] = useState<'editor' | 'viewer'>('editor');
-  const [singleUse, setSingleUse] = useState(true);
-  const [created, setCreated] = useState<Invite | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function create() {
-    setBusy(true);
-    setError(null);
-    try {
-      setCreated(await api<Invite>(`/trips/${trip.id}/invites`, { method: 'POST', body: { role, expires_in_days: 7, max_uses: singleUse ? 1 : null } }));
-      invites.reload();
-    } catch (cause) {
-      setError(errorMessage(cause));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function revoke(invite: Invite) {
-    try {
-      await api(`/trips/${trip.id}/invites/${invite.id}`, { method: 'DELETE' });
-      if (created?.id === invite.id) setCreated(null);
-      invites.reload();
-    } catch (cause) {
-      setError(errorMessage(cause));
-    }
-  }
-
-  const open = (invites.data ?? []).filter((invite) => invite.max_uses === null || invite.uses < invite.max_uses);
-  return (
-    <section className="stack">
-      <SectionHeader title="Invite links" detail="Anyone with the link can join after signing in. Links expire after 7 days." />
-      <Card>
-        <ChipGroup label="Role for new members" options={ROLES} value={role} onChange={setRole} />
-        <label className="check small">
-          <input type="checkbox" checked={singleUse} onChange={(e) => setSingleUse(e.target.checked)} />
-          One person only (turn off for a group chat link)
-        </label>
-        <Button icon="person_add" loading={busy} onClick={create}>Create invite link</Button>
-        {created?.token ? <CopyField label="Send this link. It is shown only once." url={`${window.location.origin}/invite/${created.token}`} /> : null}
-        <Alert error>{error}</Alert>
-      </Card>
-      {open.length > 0 ? (
-        <Card style={{ gap: 0, paddingBlock: 8 }}>
-          {open.map((invite) => (
-            <div key={invite.id} className="list-row">
-              <div className="circle-icon"><Icon name="link" size={20} /></div>
-              <div className="flex">
-                <div className="bold">{ROLE_LABEL[invite.role]}</div>
-                <div className="small muted">
-                  {invite.max_uses === null ? `${invite.uses} joined` : `${invite.uses} of ${invite.max_uses} used`} · expires {formatDate(invite.expires_at)}
-                </div>
-              </div>
-              <IconButton icon="link_off" label="Revoke invite" variant="danger" small onClick={() => void revoke(invite)} />
-            </div>
-          ))}
-        </Card>
-      ) : null}
-    </section>
   );
 }
 

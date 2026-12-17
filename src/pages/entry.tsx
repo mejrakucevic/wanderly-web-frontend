@@ -20,6 +20,7 @@ export function EntryPage() {
   const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [posting, setPosting] = useState(false);
 
   if (!entry.data) return <Screen back="/trips?view=diary" title="Diary entry"><DataStatus loading={entry.loading} error={entry.error} onRetry={entry.reload} /></Screen>;
   const e = entry.data;
@@ -63,6 +64,16 @@ export function EntryPage() {
         </section>
       ) : null}
       <Alert error>{error}</Alert>
+      {mine && !e.posted_at ? (
+        <Button variant="secondary" icon="public" loading={posting} onClick={() => {
+          if (!window.confirm('Post to the Wanderly feed?\n\nEvery Wanderly traveler can read this entry and see its photos, with your name and profile photo. Your trip and email stay hidden. You can take it off the feed any time by editing the entry.')) return;
+          setPosting(true);
+          setError(null);
+          api<DiaryEntry>(`/diary-entries/${e.id}`, { method: 'PATCH', body: { visibility: 'public', in_feed: true } })
+            .then(entry.setData, (cause) => setError(errorMessage(cause)))
+            .finally(() => setPosting(false));
+        }}>Post to the Wanderly feed</Button>
+      ) : null}
       {mine ? <Button variant="danger" icon="delete" loading={deleting} onClick={remove}>Delete entry</Button> : null}
       {editing ? <EntryFormSheet trips={trip.data ? [trip.data] : []} entry={e} onClose={() => setEditing(false)} onSaved={(saved) => { entry.setData(saved); photos.reload(); }} /> : null}
     </Screen>

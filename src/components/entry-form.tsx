@@ -4,40 +4,50 @@ import { dateInTrip, todayISO } from '../lib/format';
 import { useApi } from '../lib/hooks';
 import { IMAGE_TYPES, MAX_ENTRY_PHOTOS, photoProblem } from '../lib/image';
 import { useProfile } from '../lib/profile-store';
+import { showToast } from '../lib/toast';
 import { removeTripPhoto, uploadTripPhoto } from '../lib/trip-photos';
 import type { DiaryEntry, DiaryPhoto, Place, Trip, Visibility } from '../lib/types';
 import { PlaceField } from './place-field';
-import { Alert, Button, ChipGroup, Icon, Select, Sheet, TextArea, TextField } from './ui';
+import { Alert, Button, Icon, Select, Sheet, TextArea, TextField } from './ui';
 
 export const VISIBILITY = [
   { value: 'private', label: 'Only me', icon: 'lock' },
-  { value: 'trip', label: 'Trip members', icon: 'group' },
-  { value: 'public', label: 'Public', icon: 'public' },
+  { value: 'trip', label: 'My trip', icon: 'group' },
+  { value: 'public', label: 'Share links', icon: 'link' },
 ] as const;
-const VISIBILITY_HINT: Record<Visibility, string> = {
-  private: 'Only you can read this entry.',
-  trip: 'Everyone in this trip can read it.',
-  public: 'Trip members, and anyone with a share link that shows the diary.',
-};
+
+/** Who can read an entry (like the app). "feed" is a public entry that is also posted to the Wanderly feed. */
+type Audience = Visibility | 'feed';
+const AUDIENCES: { value: Audience; label: string; icon: string; detail: string }[] = [
+  { value: 'feed', label: 'Wanderly feed', icon: 'public', detail: 'Every Wanderly traveler sees it in Friends → Feed, with your name and profile photo. Your trip and email stay hidden.' },
+  { value: 'trip', label: 'My trip', icon: 'group', detail: 'Everyone in this trip can read it.' },
+  { value: 'public', label: 'Share links', icon: 'link', detail: 'Everyone in this trip, and people you send a share link that shows the diary.' },
+  { value: 'private', label: 'Only me', icon: 'lock', detail: 'Only you can read this entry.' },
+];
 
 /** A photo picked here, shown from memory until it is uploaded on save. */
 type NewPhoto = { file: File; preview: string };
 
-type Props = { trips: Trip[]; tripId?: string; entry?: DiaryEntry; onClose: () => void; onSaved: (entry: DiaryEntry) => void };
+type Props = {
+  trips: Trip[]; tripId?: string; entry?: DiaryEntry; onClose: () => void; onSaved: (entry: DiaryEntry) => void;
+  /** Opened from Friends → Feed: a new post for the Wanderly feed. */
+  post?: boolean;
+};
 
 /**
  * Write or edit a diary entry. Entries are personal: only the author can change them. Up to 10
  * photos: new ones are uploaded on save, photos taken out are removed (with their files).
  */
-export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props) {
+export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved, post = false }: Props) {
   const [trip, setTrip] = useState(entry?.trip_id ?? tripId ?? trips[0]?.id ?? '');
   const selected = trips.find((t) => t.id === trip);
   const [title, setTitle] = useState(entry?.title ?? '');
   const [date, setDate] = useState(entry?.entry_date ?? (selected ? dateInTrip(selected) : todayISO()));
   const [content, setContent] = useState(entry?.content ?? '');
-  const [visibility, setVisibility] = useState<Visibility>(entry?.visibility ?? 'private');
+  const [audience, setAudience] = useState<Audience>(post || entry?.posted_at ? 'feed' : entry?.visibility ?? 'private');
+  const visibility: Visibility = audience === 'feed' ? 'public' : audience;
+  const isPost = audience === 'feed';
   const [place, setPlace] = useState<Place | null>(entry?.place ?? null);
-  const [inFeed, setInFeed] = useState(Boolean(entry?.posted_at));
   const { profile } = useProfile();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -106,8 +116,7 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
     setErrors(next);
     if (Object.keys(next).length) return;
     let stored: DiaryEntry | undefined;
-    // Only a public entry can be in the feed; the API takes it off when it becomes less than public.
-    const body = { title: title.trim(), entry_date: date, content, visibility, place, ...(visibility === 'public' ? { in_feed: inFeed } : {}) };
+    const body = { title: title.trim(), entry_date: date, content, visibility, place, in_feed: isPost };
     setBusy(true);
     setFailure(null);
     try {
@@ -120,10 +129,11 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
       onClose();
     } catch (cause) {
       if (stored) {
-        // The entry is saved; show which photos made it and let "Save" retry the rest.
+        // The entry is saved: a photo problem must not leave the form open (saving again could
+        // make a second entry), so it is reported and the photos can be added from the entry.
         onSaved(stored);
-        setFailure(`The entry is saved, but not every photo is. ${errorMessage(cause)} Save again to try the rest.`);
-        saved.reload();
+        onClose();
+        showToast(`Entry saved, photos not added. ${errorMessage(cause)} Open the entry and click edit to try the photos again.`, { error: true });
       } else {
         setFailure(errorMessage(cause));
       }
@@ -133,7 +143,7 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
   }
 
   return (
-    <Sheet title={current ? 'Edit entry' : 'New diary entry'} onClose={onClose}>
+    <Sheet title={current ? 'Edit entry' : post ? 'New post' : 'New diary entry'} onClose={onClose}>
       <form className="stack" onSubmit={save} noValidate>
         {!current && !tripId ? (
           <Select label="Trip" value={trip} onChange={(e) => setTrip(e.target.value)} error={errors.trip}>
@@ -165,21 +175,26 @@ export function EntryFormSheet({ trips, tripId, entry, onClose, onSaved }: Props
           {saved.error ? <span className="small error-text">Saved photos could not be loaded.</span> : null}
         </div>
         <div className="stack-sm">
-          <span className="small-bold">Who can read it</span>
-          <ChipGroup label="Who can read it" options={VISIBILITY} value={visibility} onChange={setVisibility} wrap />
-          <span className="small muted">{VISIBILITY_HINT[visibility]}</span>
-          {visibility === 'public' ? (
-            <div className="feed-option">
-              <label className="check"><input type="checkbox" checked={inFeed} onChange={(e) => setInFeed(e.target.checked)} /> <span className="small-bold">Post to the Wanderly feed</span></label>
-              <span className="small muted">
-                Every Wanderly traveler can read it and see its photos, with your name and profile photo. Your trip and email stay hidden.
-                {inFeed && !profile?.full_name && !profile?.username ? ' Add a name on your Profile, or it shows as “Wanderly traveler”.' : ''}
-              </span>
-            </div>
-          ) : null}
+          <span className="small-bold" id="audience-label">Who can see it</span>
+          <div role="radiogroup" aria-labelledby="audience-label" className="audiences">
+            {AUDIENCES.map((option) => {
+              const chosen = option.value === audience;
+              return (
+                <button key={option.value} type="button" role="radio" aria-checked={chosen} className={`audience${chosen ? ' chosen' : ''}`} onClick={() => setAudience(option.value)}>
+                  <Icon name={option.icon} size={20} />
+                  <span className="flex stack-xs">
+                    <span className="small-bold">{option.label}</span>
+                    {chosen ? <span className="small muted">{option.detail}</span> : null}
+                  </span>
+                  {chosen ? <Icon name="check" size={18} /> : null}
+                </button>
+              );
+            })}
+          </div>
+          {isPost && !profile?.full_name && !profile?.username ? <span className="small primary-text">Add a name on your Profile, or it shows as “Wanderly traveler”.</span> : null}
         </div>
         <Alert error>{failure}</Alert>
-        <Button type="submit" loading={busy}>{current ? 'Save changes' : 'Save entry'}</Button>
+        <Button type="submit" loading={busy}>{isPost && !current?.posted_at ? 'Post' : current ? 'Save changes' : 'Save entry'}</Button>
       </form>
     </Sheet>
   );

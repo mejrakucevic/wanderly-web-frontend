@@ -127,7 +127,10 @@ export function ChipGroup<T extends string>({ options, value, onChange, label, w
 
 export function Segmented<T extends string>({ segments, value, onChange }: { segments: readonly { value: T; label: string }[]; value: T; onChange: (value: T) => void }) {
   return (
-    <div role="tablist" className="segmented">
+    <div role="tablist" className="segmented"
+      style={{ '--count': segments.length, '--index': Math.max(0, segments.findIndex((s) => s.value === value)) } as React.CSSProperties}>
+      {/* The highlight slides to the chosen segment (instantly with "reduce motion"). */}
+      <span className="segment-thumb" aria-hidden="true" />
       {segments.map((segment) => (
         <button key={segment.value} type="button" role="tab" aria-selected={segment.value === value} className="segment" onClick={() => onChange(segment.value)}>
           {segment.label}

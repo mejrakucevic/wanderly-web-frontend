@@ -62,7 +62,7 @@ export function TripPage() {
       eyebrow={t.destination}
       title={t.title}
       action={t.role === 'owner' ? <IconButton icon="edit" label="Edit trip" onClick={() => setEditing(true)} /> : <span className="pill">{t.role}</span>}>
-      <TripCover id={t.id} destination={t.destination} height={190} label={tripCountdown(t)} coverUrl={t.cover_url} destinationPhoto credit>
+      <TripCover id={t.id} destination={t.destination} height={190} label={tripCountdown(t)} coverUrl={t.cover_url} destinationPhoto>
         {t.role === 'owner' ? <CoverButton trip={t} onChanged={trip.setData} onError={setCoverError} /> : null}
       </TripCover>
       <Alert error>{coverError}</Alert>
@@ -86,11 +86,13 @@ export function TripPage() {
       <BudgetCard trip={t} planned={planned} spent={spent} />
 
       <Segmented segments={TABS} value={tab} onChange={(value) => setParams(value === 'plan' ? {} : { tab: value }, { replace: true })} />
+      <div key={tab} className="tab-panel fade-in">
       {tab === 'plan' ? <PlanTab trip={t} canEdit={canEdit} state={activities} /> : null}
       {tab === 'expenses' ? <ExpensesTab trip={t} canEdit={canEdit} me={user!.id} state={expenses} members={members.data ?? []} /> : null}
       {tab === 'lists' ? <ListsTab trip={t} me={user!.id} members={members.data ?? []} /> : null}
       {tab === 'diary' ? <DiaryTab trip={t} me={user!.id} state={entries} members={members.data ?? []} /> : null}
       {tab === 'people' ? <PeopleTab trip={t} me={user!.id} state={members} onLeft={() => navigate('/trips')} /> : null}
+      </div>
 
       {editing ? (
         <TripFormSheet trip={t} onClose={() => setEditing(false)}

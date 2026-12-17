@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { api, errorMessage } from '../lib/api';
 import { dateInTrip } from '../lib/format';
-import { planCategory } from '../lib/plan';
+import { planCategory, defaultPlanTitle } from '../lib/plan';
 import type { Activity, ActivityCategory, Place, Trip } from '../lib/types';
 import { PlaceField } from './place-field';
 import { Alert, Button, ChipGroup, Sheet, TextArea, TextField } from './ui';
@@ -16,7 +16,8 @@ type Props = {
 export function ActivityFormSheet({ trip, category: initialCategory, item, readOnly, onClose, onChanged, near }: Props) {
   const category = planCategory(item?.category ?? initialCategory);
   const [title, setTitle] = useState(item?.title ?? '');
-  const [icon, setIcon] = useState(item?.icon ?? category.icons[0].id);
+  // Optional, like the app: click the chosen icon again to clear it.
+  const [icon, setIcon] = useState<string | null>(item?.icon ?? null);
   const [date, setDate] = useState(item?.activity_date ?? dateInTrip(trip));
   const [endDate, setEndDate] = useState(item?.end_date ?? '');
   const [time, setTime] = useState(item?.start_time?.slice(0, 5) ?? '');
@@ -31,7 +32,6 @@ export function ActivityFormSheet({ trip, category: initialCategory, item, readO
     event.preventDefault();
     const price = cost.trim() ? Number(cost.replace(',', '.')) : null;
     const next: Record<string, string> = {};
-    if (!title.trim()) next.title = 'Give it a name.';
     if (!date) next.date = 'Choose a date.';
     if (endDate && endDate < date) next.endDate = `${category.endDateLabel ?? 'End'} can’t be before ${category.dateLabel.toLowerCase()}.`;
     if (price !== null && (!Number.isFinite(price) || price < 0)) next.cost = 'Enter a price, or leave it empty.';
@@ -39,7 +39,7 @@ export function ActivityFormSheet({ trip, category: initialCategory, item, readO
     if (Object.keys(next).length) return;
 
     const body = {
-      title: title.trim(), icon, activity_date: date, end_date: category.endDateLabel && endDate ? endDate : null,
+      title: (title.trim() || defaultPlanTitle(category.id, icon, place?.name)).slice(0, 150), icon, activity_date: date, end_date: category.endDateLabel && endDate ? endDate : null,
       start_time: time || null, cost: price, description: notes.trim() || null, place,
     };
     setBusy(true);
@@ -73,8 +73,9 @@ export function ActivityFormSheet({ trip, category: initialCategory, item, readO
     <Sheet title={item ? (readOnly ? item.title : `Edit ${category.noun}`) : `Add ${category.noun}`} onClose={onClose}>
       <form className="stack" onSubmit={save} noValidate>
         <fieldset disabled={readOnly} className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
-          <ChipGroup label="Icon" wrap options={category.icons.map((choice) => ({ value: choice.id, label: choice.label, icon: choice.symbol }))} value={icon} onChange={setIcon} />
-          <TextField label="Name" placeholder={category.titlePlaceholder} value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={150} />
+          <ChipGroup label="Icon" wrap options={category.icons.map((choice) => ({ value: choice.id, label: choice.label, icon: choice.symbol }))} value={icon ?? ''} onChange={(next) => setIcon(next === icon ? null : next)} />
+          <TextField label="Name" placeholder={category.titlePlaceholder} value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={150}
+            hint={`Optional · leave empty to call it “${defaultPlanTitle(category.id, icon, place?.name)}”`} />
           <PlaceField value={place} disabled={readOnly} near={near}
             onChange={(next) => { setPlace(next); if (next && !title.trim()) setTitle(next.name.slice(0, 150)); }} />
           <div className="grid-2">

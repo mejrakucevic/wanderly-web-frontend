@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PersonAvatar } from '../components/person-avatar';
 import { PostCard } from '../components/post-card';
-import { Alert, Button, EmptyState, Icon, Screen, Segmented, Spinner } from '../components/ui';
+import { EntryFormSheet } from '../components/entry-form';
+import { UserAvatar } from '../components/user-avatar';
+import { Alert, Button, EmptyState, Icon, IconButton, Screen, Segmented, Spinner } from '../components/ui';
 import { api } from '../lib/api';
-import type { Person } from '../lib/types';
+import { useApi } from '../lib/hooks';
+import type { Person, Trip } from '../lib/types';
 import { useFeed } from '../lib/use-feed';
 
 const VIEWS = [
@@ -17,23 +20,45 @@ type View = (typeof VIEWS)[number]['value'];
 export function FriendsPage() {
   const [params, setParams] = useSearchParams();
   const view: View = params.get('view') === 'people' ? 'people' : 'feed';
+  const trips = useApi<Trip[]>('/trips?limit=100');
+  const [posting, setPosting] = useState(false);
+  const feed = useFeed();
+  const hasTrips = Boolean(trips.data?.length);
   return (
-    <Screen eyebrow="Travel together" title="Friends">
+    <Screen eyebrow="Travel together" title="Friends"
+      action={view === 'feed' && hasTrips ? <IconButton icon="edit" label="Write a post" onClick={() => setPosting(true)} /> : undefined}>
       <Segmented segments={VIEWS} value={view} onChange={(next) => setParams(next === 'feed' ? {} : { view: next }, { replace: true })} />
-      {view === 'feed' ? <Feed /> : <People />}
+      {view === 'feed' ? <Feed feed={feed} hasTrips={hasTrips} onPost={() => setPosting(true)} /> : <People />}
+      {posting && trips.data ? <EntryFormSheet post trips={trips.data} onClose={() => setPosting(false)} onSaved={feed.reload} /> : null}
     </Screen>
   );
 }
 
-function Feed() {
+/** "Share a moment…" at the top of the feed: opens the diary entry form as a feed post. */
+function PostComposer({ hasTrips, onPost }: { hasTrips: boolean; onPost: () => void }) {
   const navigate = useNavigate();
-  const feed = useFeed();
+  return (
+    <button type="button" className="card composer" onClick={hasTrips ? onPost : () => navigate('/trips?new=1')}
+      aria-label={hasTrips ? 'Write a post for the Wanderly feed' : 'Plan a trip first, then post about it'}>
+      <span className="composer-avatar"><UserAvatar /></span>
+      <span className="flex stack-xs">
+        <span className="small-bold">{hasTrips ? 'Share a moment from your travels' : 'Plan a trip to start posting'}</span>
+        <span className="small muted">{hasTrips ? 'A story and photos for every Wanderly traveler' : 'Every post belongs to one of your trips'}</span>
+      </span>
+      <span className="composer-button"><Icon name={hasTrips ? 'edit' : 'add'} size={16} />{hasTrips ? 'Post' : 'Trip'}</span>
+    </button>
+  );
+}
+
+function Feed({ feed, hasTrips, onPost }: { feed: ReturnType<typeof useFeed>; hasTrips: boolean; onPost: () => void }) {
+  const navigate = useNavigate();
   if (feed.loading) return <div className="loading"><Spinner /></div>;
   return (
     <div className="stack">
+      <PostComposer hasTrips={hasTrips} onPost={onPost} />
       {feed.posts?.map((post) => <PostCard key={post.id} post={post} />)}
       {feed.posts?.length === 0 && !feed.error ? (
-        <EmptyState icon="public" title="Nothing posted yet" description="Share a diary entry with every Wanderly traveler: set “Who can read it” to Public and tick “Post to the Wanderly feed”.">
+        <EmptyState icon="public" title="Nothing posted yet" description="Be the first: share a moment from your travels, or pick “Wanderly feed” under “Who can see it” on a diary entry.">
           <Button onClick={() => navigate('/trips?view=diary')}>Go to my diary</Button>
         </EmptyState>
       ) : null}

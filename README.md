@@ -109,6 +109,16 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 
 On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
 
+### Smaller changes from the app (`fc5f4e1`, `e39311f`)
+
+- **Plan items:** the name is optional. Left empty, it becomes the chosen icon ("Train"), else the place, else the section ("Transport"); the icon is optional too (click it again to clear it).
+- **Lists tab:** "Add an item" first, with the Essentials checklist right below it. The list is saved on the first tick or added item (shared for the owner and editors, private for viewers). Items are grouped Documents, Clothes, Toiletries, Health, Electronics, Gear, Other, To do; each list shows "X of Y packed" with a progress bar and "All packed. Have a great trip! ✈️". The ⋯ menu has "Add ready-made items…", "Untick everything", "Start a private list" and "Delete list"; ✎ on an item changes or removes it.
+- **People tab:** one **Invite friends** button (a group link for 7 days: "They can plan with me" / "They can only look", then Web Share or copy). The owner clicks a person to change their role or remove them. Open invite links and public links are under **More sharing options**.
+- **Feed:** Friends → Feed starts with "Share a moment from your travels" and a **Post** button (also ✎ in the top bar), which opens the diary form as a post and returns to the feed. The diary form's **Who can see it** lists Wanderly feed / My trip / Share links / Only me, each explained. Your own entries have **Post to the Wanderly feed**.
+- **Diary photos:** if photos fail after the entry was saved, the form closes and a message says so (saving again could make a second entry).
+- **Trip covers:** no "Photo: Wikipedia" caption.
+- **Calm animations:** buttons and cards press in slightly, segmented controls slide, trip tabs fade, list items fade in and out. All are off with "reduce motion".
+
 ### Trip story ("Relive this trip")
 
 Ported from the app (`69a1cfb`), using only data the site already has. Once a trip has started, its page shows **Relive this trip** (when it is over) or **Your story so far**.
@@ -150,7 +160,7 @@ Ported from the app (`97f64f3`). The Plan tab ends with **Plan with AI** (viewer
 
 Photos are JPEG, PNG or WebP, at most 10 MB. Before uploading, the browser sizes them down (longer side at most 2048 px, as JPEG, which also drops EXIF data). They go into your own folder of the trip: `POST /api/storage/trip-photos?trip_id=…`.
 
-- **Default cover:** until the owner adds a cover, the trip page and trip cards show a photo of the destination from Wikipedia: the city (e.g. Lisbon for "Lisbon, Portugal"), else the capital of its country (Tokyo for "Japan"), never a flag. It comes from `GET /api/explore/cover`, is fetched once per destination per visit, and the trip page credits it ("Photo: Wikipedia"). When nothing is found, the colored cover stays.
+- **Default cover:** until the owner adds a cover, the trip page and trip cards show a photo of the destination from Wikipedia: the city (e.g. Lisbon for "Lisbon, Portugal"), else the capital of its country (Tokyo for "Japan"), never a flag. It comes from `GET /api/explore/cover`, is fetched once per destination per visit. When nothing is found, the colored cover stays.
 - **Cover:** only the trip owner sees **Add cover photo / Change cover** on the trip page. The photo is uploaded, then set with `PATCH /api/trips/:id { cover_image_path }`; the server deletes the old cover. The trip page and the trip cards show it under a dark shade so the text stays readable. Trips without a cover keep their colored cover, and so does a cover whose link fails to load.
 - **Diary photos:** the entry form has a **Photos · N of 10** row with thumbnails (each with a remove button) and **Add photos**. New photos are uploaded only when you save, and photos you took out are deleted then (`DELETE /api/diary-entries/:id/photos/:photoId`, which also deletes the file). If a photo fails, the entry is still saved and **Save** tries the rest again.
 - **Gallery:** the entry page shows the photos one at a time; swipe or scroll sideways, or use the arrows, and click a photo to open it full size. The author sees **Add photos** on an entry without photos. Smooth scrolling is turned off with "reduce motion".
