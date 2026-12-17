@@ -52,6 +52,7 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | `/trips/:id` | A trip: cover photo (the owner can add or change it), dates, budget bar, and five tabs (below) |
 | `/trips/:id/ai` | AI assistant for a trip: **Plan my trip** (owner and editors) and **Ask** (`?mode=ask`, everyone in the trip) |
 | `/trips/:id/capsules` | A trip's time capsules: seal a message for later, add yours, break the seal on the day |
+| `/trips/:id/story` | "Relive this trip": the trip as full-screen pages, ending with a picture to share or download |
 | `/diary/:id` | One diary entry: photo gallery, text, and its place on a map (`/diary` opens the Diary segment of Trips) |
 | `/profile` | Account, profile photo, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
@@ -107,6 +108,16 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 ### Profile photo
 
 On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
+
+### Trip story ("Relive this trip")
+
+Ported from the app (`69a1cfb`), using only data the site already has. Once a trip has started, its page shows **Relive this trip** (when it is over) or **Your story so far**.
+
+- **Pages:** cover (the trip photo or default cover, "THE STORY OF", title, place and dates) → **route** (only with 2+ places: the places of plan items and diary entries in date and time order, the same place within 50 m counted once, drawn as an SVG line over time, with the straight-line km "from X to Y") → **the trip in numbers** (days, places, plans done, memories, counting up) → up to **5 diary entries** (those with photos first, then by date; the photo as background) → the **passport stamp** of the country most places are in → a **share card**.
+- **Only what has happened:** plans and entries after today are left out.
+- **Moving through:** click or tap (the left 28% goes back), swipe, or the arrow keys; Escape or ✕ closes. Progress bars at the top.
+- **Share card:** cover, route, title, place, dates and two numbers plus km; never diary text, costs or other people's names. **Download picture** saves it as a 1080 × 1728 PNG drawn on a canvas; **Share picture** (Web Share) appears where the browser can share files.
+- The logic is in `src/lib/story.ts`, tested in `story.test.ts` (ported from the app's tests). Motion is off with "reduce motion".
 
 ### Time capsules
 

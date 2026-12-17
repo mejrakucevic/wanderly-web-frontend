@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TripFormSheet } from '../../components/trip-form';
 import { TripCover } from '../../components/trip-cover';
 import { Card } from '../../components/card';
 import { Alert, DataStatus, EmptyState, Icon, IconButton, ProgressBar, Screen, Segmented } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
-import { daysBetween, formatDateRange, formatMoney, spentIn, tripCountdown } from '../../lib/format';
+import { daysBetween, formatDateRange, formatMoney, spentIn, todayISO, tripCountdown, tripPhase } from '../../lib/format';
 import { useApi } from '../../lib/hooks';
 import type { Activity, DiaryEntry, Expense, Member, Trip } from '../../lib/types';
 import { CoverButton } from './cover-button';
@@ -66,6 +66,16 @@ export function TripPage() {
         {t.role === 'owner' ? <CoverButton trip={t} onChanged={trip.setData} onError={setCoverError} /> : null}
       </TripCover>
       <Alert error>{coverError}</Alert>
+      {t.start_date <= todayISO() ? (
+        <Link to={`/trips/${t.id}/story`} className="card ai-card">
+          <span className="circle-icon"><Icon name="movie" size={20} className="gold-text" /></span>
+          <span className="flex stack-xs">
+            <span className="small-bold">{tripPhase(t) === 'past' ? 'Relive this trip' : 'Your story so far'}</span>
+            <span className="small muted">Your route, best moments and a picture to share.</span>
+          </span>
+          <Icon name="chevron_right" size={20} className="muted" />
+        </Link>
+      ) : null}
 
       <div className="facts">
         <Fact icon="calendar_today" label={formatDateRange(t.start_date, t.end_date)} detail={`${days} day${days === 1 ? '' : 's'}`} />

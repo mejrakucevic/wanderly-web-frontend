@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 
 /** A photo for a trip without its own cover (GET /api/explore/cover): the city, else the capital. */
-export type DefaultCover = { image: string; title: string; url: string | null; kind: 'destination' | 'capital' };
+export type DefaultCover = { image: string; title: string; url: string | null; kind: 'destination' | 'capital'; country_code?: string | null };
 
 // One request per destination for the whole visit; a failed one may be tried again later.
 const covers = new Map<string, Promise<DefaultCover | null>>();
