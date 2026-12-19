@@ -149,6 +149,13 @@ Ported from the app (`97f64f3`). The Plan tab ends with **Plan with AI** (viewer
 - The page always shows: "Uses Google Gemini. Your trip details (destination, dates, budget, plan) are sent to Google, never your email or friends’ names. AI can be wrong: check prices and opening hours."
 - Needs `GEMINI_API_KEY` on the backend; without it the page shows the backend's message.
 
+### Friends and private profiles
+
+- **Add friend** is next to everyone in a trip's People tab (and on profiles): it sends a request, which the other person accepts or declines. The button shows **Requested** (click to cancel), **Accept / Decline**, or **Friends** (click to unfriend).
+- Clicking a person in the People tab opens their profile (`/people/:id`): photo, name, friend button, and, unless the profile is private and you aren't friends, their bio, countries visited (flags), completed trips and posts. A private profile shows "This profile is private. Add … as a friend to see their trips, passport and posts."
+- **Friends → Friends** (`/friends?view=friends`) lists requests you got (Accept / Decline), your friends, and requests you sent. The segment shows how many requests are waiting.
+- **Private profile** is a switch in **About you** on the Profile page (public by default).
+
 ### Feed and people (website only for now)
 
 - **Posting:** in the diary entry form, when "Who can read it" is **Public**, tick **Post to the Wanderly feed**. Entries that were already Public (for share links) are not posted by themselves. Untick it, or make the entry less than Public, to take it off. The entry page shows "In the Wanderly feed".

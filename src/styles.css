@@ -399,6 +399,20 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .toast.error { border-color: var(--danger); }
 @media (max-width: 720px) { .toaster { bottom: 104px; } }
 .circle-icon.big { width: 56px; height: 56px; }
+/* People and friends */
+.person-row { display: flex; align-items: center; gap: var(--s2); min-height: 60px; padding: 6px 0; }
+.person-row + .person-row { border-top: 1px solid var(--border); }
+.person-link { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--s3); color: inherit; text-decoration: none; border-radius: 12px; }
+a.person-link:hover .bold { text-decoration: underline; }
+.section-title { font-size: 16px; margin: var(--s2) 0 0; }
+.person-hero { display: flex; align-items: center; gap: var(--s4); }
+.person-bio { margin: 0; font-size: 17px; line-height: 26px; }
+.person-stats { display: flex; gap: var(--s5); }
+.person-stats > div { display: flex; flex-direction: column; }
+.person-stats strong { font-size: 28px; line-height: 34px; color: var(--primary); }
+.flag-row { display: flex; flex-wrap: wrap; gap: 6px; font-size: 26px; }
+.locked { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--s2); padding: var(--s5) var(--s3); color: var(--text-secondary); border: 1px dashed var(--border); border-radius: 20px; }
+.locked strong { color: var(--text); }
 .disclosure { align-self: center; display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--text-secondary); }
 .disclosure.danger-text { color: var(--danger); }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }

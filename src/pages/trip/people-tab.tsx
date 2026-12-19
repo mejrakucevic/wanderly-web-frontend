@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { FriendButton } from '../../components/friend-button';
+import { relationTo, useFriends } from '../../lib/friends';
 import { Card } from '../../components/card';
 import { Alert, Button, DataStatus, Icon, IconButton, SectionHeader, Sheet, TextField } from '../../components/ui';
 import { api, errorMessage } from '../../lib/api';
@@ -23,6 +26,7 @@ export function PeopleTab({ trip, me, state, onLeft }: { trip: Trip; me: string;
   const [more, setMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const members = state.data ?? [];
+  const friends = useFriends();
   const alone = members.length <= 1;
 
   async function run(action: () => Promise<unknown>) {
@@ -58,20 +62,27 @@ export function PeopleTab({ trip, me, state, onLeft }: { trip: Trip; me: string;
             const cover = coverFor(member.user_id);
             const canManage = owner && member.role !== 'owner';
             const name = member.user_id === me ? 'You' : personName(member.email);
+            const relation = relationTo(friends.data, member.user_id);
             const content = (
               <>
                 <span className="avatar" style={{ background: cover.background, color: cover.text }}>{(member.email ?? '?')[0]}</span>
                 <span className="flex stack-xs">
                   <span className="bold clamp-1">{name}</span>
-                  <span className="small muted clamp-1">{ROLE_LABEL[member.role]}</span>
+                  <span className="small muted clamp-1">{ROLE_LABEL[member.role]}{relation.status === 'friends' ? ' · Friend' : ''}</span>
                 </span>
-                {canManage ? <Icon name="more_horiz" size={20} className="muted" /> : null}
               </>
             );
-            return canManage ? (
-              <button key={member.user_id} type="button" className="list-row fade-in-up" style={{ animationDelay: `${index * 50}ms` }}
-                aria-label={`${name}, ${ROLE_LABEL[member.role]}. Change their role or remove them`} onClick={() => setManaging(member)}>{content}</button>
-            ) : <div key={member.user_id} className="list-row fade-in-up" style={{ animationDelay: `${index * 50}ms` }}>{content}</div>;
+            return (
+              <div key={member.user_id} className="person-row fade-in-up" style={{ animationDelay: `${index * 50}ms` }}>
+                {member.user_id === me || !member.email
+                  ? <span className="person-link">{content}</span>
+                  : <Link to={`/people/${member.user_id}`} className="person-link" title={`Open ${name}’s profile`}>{content}</Link>}
+                {member.user_id !== me && member.email && friends.data ? (
+                  <FriendButton userId={member.user_id} name={name} status={relation.status} requestId={relation.requestId} onChange={friends.reload} />
+                ) : null}
+                {canManage ? <IconButton icon="more_horiz" label={`${name}: change role or remove`} small onClick={() => setManaging(member)} /> : null}
+              </div>
+            );
           })}
         </Card>
       ) : null}

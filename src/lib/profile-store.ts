@@ -9,6 +9,7 @@ export type Profile = {
   avatar_path: string | null;
   avatar_url: string | null;
   bio: string | null;
+  private?: boolean;
   created_at?: string;
   updated_at?: string;
 };
