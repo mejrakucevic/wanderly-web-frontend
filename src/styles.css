@@ -354,8 +354,8 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .entry-date span { font-size: 14px; text-transform: uppercase; }
 
 /* Profile stats */
-.stats { display: flex; flex-wrap: wrap; gap: var(--s3); }
-.stat { flex: 1; min-width: 130px; border-radius: var(--r-card); padding: var(--s4); background: var(--accent); display: flex; flex-direction: column; gap: var(--s2); }
+.stats { display: flex; flex-wrap: wrap; gap: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--border); }
+.stat { display: flex; flex-direction: column; gap: 2px; }
 .stat strong { font-size: 32px; line-height: 40px; color: var(--primary); }
 
 /* Sign-in */
@@ -433,6 +433,24 @@ select.input { appearance: none; background-image: linear-gradient(45deg, transp
 .toast.error { border-color: var(--danger); }
 @media (max-width: 720px) { .toaster { bottom: 104px; } }
 .circle-icon.big { width: 56px; height: 56px; }
+/* Fewer boxes: sections are panels on the page, lists are rows, trips are pictures with text below. */
+.panel { display: flex; flex-direction: column; gap: var(--s2); padding-top: var(--s4); border-top: 1px solid var(--border); }
+.list-box { display: flex; flex-direction: column; }
+.trip-tile { display: flex; flex-direction: column; gap: var(--s2); color: inherit; text-decoration: none; border-radius: var(--r-card); }
+.trip-tile .cover { border-radius: 20px; }
+.trip-tile .cover-photo { transition: transform .6s var(--ease); }
+.trip-tile:hover .cover-photo { transform: scale(1.04); }
+.trip-tile:hover strong { color: var(--primary); }
+.trip-tile.compact { padding: 10px 0; border-top: 1px solid var(--border); }
+.entry-row { display: flex; align-items: center; gap: var(--s3); padding: 12px var(--s2); margin: 0 calc(-1 * var(--s2)); border-radius: 16px; color: inherit; text-decoration: none; transition: background-color .2s; }
+.entry-row:hover { background: var(--accent); }
+.entry-row + .entry-row { box-shadow: 0 -1px 0 var(--border); }
+.entry-text { margin: 0; font-size: 17px; line-height: 28px; }
+.post-card { display: flex; flex-direction: column; gap: var(--s3); padding-top: var(--s4); border-top: 1px solid var(--border); }
+.capsule { display: flex; flex-direction: column; gap: var(--s3); padding-top: var(--s4); border-top: 1px solid var(--border); }
+.composer { display: flex; align-items: center; gap: var(--s3); width: 100%; padding: 10px 10px 10px 12px; border: 0; border-radius: var(--r-pill); background: var(--accent); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: filter .2s; }
+.composer:hover { filter: brightness(1.08); }
+@media (prefers-reduced-motion: reduce) { .trip-tile .cover-photo, .entry-row, .composer { transition: none; } }
 /* Trip page: fewer boxes, calm motion */
 .trip-meta { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); color: var(--text-secondary); font-weight: 600; }
 .trip-meta span { display: inline-flex; align-items: center; gap: 6px; }

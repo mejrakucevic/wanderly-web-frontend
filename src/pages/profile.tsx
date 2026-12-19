@@ -91,7 +91,7 @@ function ChangePassword() {
   return (
     <section className="stack">
       <SectionHeader title="Password" />
-      <form className="card" style={{ gap: 16 }} onSubmit={submit} noValidate>
+      <form className="panel" style={{ gap: 16 }} onSubmit={submit} noValidate>
         <TextField label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
         <TextField label="New password" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={next} onChange={(e) => setNext(e.target.value)} />
         {message ? <Alert error={message.error}>{message.text}</Alert> : null}

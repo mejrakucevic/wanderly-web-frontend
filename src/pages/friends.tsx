@@ -44,7 +44,7 @@ export function FriendsPage() {
 function PostComposer({ hasTrips, onPost }: { hasTrips: boolean; onPost: () => void }) {
   const navigate = useNavigate();
   return (
-    <button type="button" className="card composer" onClick={hasTrips ? onPost : () => navigate('/trips?new=1')}
+    <button type="button" className="composer" onClick={hasTrips ? onPost : () => navigate('/trips?new=1')}
       aria-label={hasTrips ? 'Write a post for the Wanderly feed' : 'Plan a trip first, then post about it'}>
       <span className="composer-avatar"><UserAvatar /></span>
       <span className="flex stack-xs">
@@ -103,7 +103,7 @@ function People() {
       {current?.error ? <Alert error>{current.error}</Alert> : null}
       {current && !current.error && !current.people.length ? <p className="small muted">No one who has posted matches “{text}”.</p> : null}
       {current?.people.length ? (
-        <div className="card" style={{ gap: 0, paddingBlock: 6 }}>
+        <div className="list-box">
           {current.people.map((person) => (
             <Link key={person.id} to={`/people/${person.id}`} className="list-row">
               <PersonAvatar name={person.name} url={person.avatar_url} />

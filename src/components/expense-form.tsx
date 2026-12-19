@@ -159,7 +159,7 @@ export function ExpenseFormSheet({ trip, members, me, expense, readOnly, onClose
               <div className="stack-sm">
                 <span className="small-bold">Split</span>
                 <Segmented segments={SPLITS} value={splitType} onChange={setSplitType} />
-                <div className="card" style={{ gap: 0, paddingBlock: 4 }}>
+                <div className="list-box">
                   {people.map((p) => (
                     <div key={p.user_id} className="list-row">
                       <label className="check flex">

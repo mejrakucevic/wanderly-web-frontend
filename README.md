@@ -34,9 +34,11 @@ The site is a single-page app, so the host must serve `index.html` for every pat
 
 The site follows the computer's setting by default. **Profile → Appearance** switches between **Dark**, **Light** and **System**; the choice is saved in this browser (`localStorage` `wanderly.theme`). A small script in `index.html` applies it before the first paint, so there is no flash. Colors are CSS variables in `src/styles.css`: `:root` holds the dark palette and `html[data-theme="light"]` the light one; the story and the passport book stay dark in both. The maps re-read their colors when the theme changes.
 
-## Trip page look
+## Page look
 
-The trip page uses few boxes: dates and budget are one line with icons, the budget is a thin bar, **Relive this trip** and **Plan with AI** are plain rows, the tabs are underlined with a sliding line, and plan items are rows without cards (empty sections just offer "+ Add …"). Motion is calm: the cover photo settles in, the budget bar fills, items fade in one after another, rows highlight on hover; all of it is off with "reduce motion". In the light theme the street map is shown in its own colors.
+The whole site uses few boxes. `<Card>` is a **panel**: a section on the page with a thin line above it, no box; `<Card boxed>` keeps the rounded surface where one helps (a hint, the passport map). Trips are pictures with the text below, diary entries and people are rows, feed posts and capsules are separated by lines, and the profile's numbers stand on their own.
+
+The trip page also uses few boxes: dates and budget are one line with icons, the budget is a thin bar, **Relive this trip** and **Plan with AI** are plain rows, the tabs are underlined with a sliding line, and plan items are rows without cards (empty sections just offer "+ Add …"). Motion is calm: the cover photo settles in, the budget bar fills, items fade in one after another, rows highlight on hover; all of it is off with "reduce motion". In the light theme the street map is shown in its own colors.
 
 ## Navigation
 

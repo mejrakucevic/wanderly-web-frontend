@@ -72,7 +72,7 @@ export function CitySearchSheet({ country, mine, onAdd, onClose }: Props) {
       {current?.error ? <Alert error>{current.error}</Alert> : null}
       {current && !current.error && current.places.length === 0 ? <p className="small muted">No cities or towns in {name} match “{text}”.</p> : null}
       {current?.places.length ? (
-        <div className="card" style={{ gap: 0, paddingBlock: 6 }}>
+        <div className="list-box">
           {current.places.map((place) => (
             <button key={place.place_id} type="button" className="list-row" disabled={adding !== null || listed.has(place.place_id)} onClick={() => void add(place)}>
               <Icon name="location_on" size={22} className={status === 'visited' ? 'visited-text' : 'wishlist-text'} />

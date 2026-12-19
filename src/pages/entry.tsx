@@ -54,7 +54,7 @@ export function EntryPage() {
           <span className="small-bold">Add photos</span>
         </button>
       ) : null}
-      <article className="card pre-wrap" style={{ display: 'block', fontSize: 17, lineHeight: '28px', padding: 24 }}>
+      <article className="entry-text pre-wrap">
         {e.content || <span className="muted">No text yet.</span>}
       </article>
       {e.place ? (

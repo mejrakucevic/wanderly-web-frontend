@@ -39,7 +39,7 @@ export function PlanTab({ trip, canEdit, state }: { trip: Trip; canEdit: boolean
           <p className="small muted">{pins.length} of {activities.length} plan items on the map{pins.length < activities.length && canEdit ? ' · add a place to an item to pin it' : ''}.</p>
         </section>
       ) : activities.length > 0 && canEdit ? (
-        <Card className="dashed" style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Card boxed className="dashed" style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
           <Icon name="location_on" className="primary-text" />
           <span className="small muted">Add a place to your plan items to see them on a map.</span>
         </Card>

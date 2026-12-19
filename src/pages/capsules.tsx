@@ -72,7 +72,7 @@ function CapsuleItem({ tripId, capsule, nameOf, onChange, onAdd }: {
     }] : []),
   ];
   return (
-    <article className="card capsule">
+    <article className="capsule">
       <div className="row">
         <div className={`seal${capsule.is_open ? ' open' : ''}${capsule.is_open && !revealed ? ' waiting' : ''}`} aria-hidden="true">
           <Icon key={String(capsule.is_open)} name={capsule.is_open ? 'auto_awesome' : 'lock'} size={24} />

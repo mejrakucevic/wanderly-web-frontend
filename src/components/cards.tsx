@@ -7,9 +7,9 @@ import { Icon } from './ui';
 export function TripCard({ trip, compact = false }: { trip: Trip; compact?: boolean }) {
   const phase = tripPhase(trip);
   return (
-    <Link to={`/trips/${trip.id}`} className="card" style={compact ? { paddingBlock: 16 } : undefined}>
+    <Link to={`/trips/${trip.id}`} className={`trip-tile${compact ? ' compact' : ''}`}>
       {compact ? null : <TripCover id={trip.id} destination={trip.destination} coverUrl={trip.cover_url} destinationPhoto label={phase === 'ongoing' ? 'Happening now' : undefined} />}
-      <div className="row-sm" style={{ paddingInline: 4 }}>
+      <div className="row-sm">
         <div className="flex">
           <div className="row-sm">
             <strong className="clamp-1" style={{ fontSize: 18, lineHeight: '24px' }}>{trip.title}</strong>
@@ -30,7 +30,7 @@ export function EntryCard({ entry, tripTitle }: { entry: DiaryEntry; tripTitle?:
   const date = parseISODate(entry.entry_date);
   const cover = coverFor(entry.trip_id);
   return (
-    <Link to={`/diary/${entry.id}`} className="card" style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+    <Link to={`/diary/${entry.id}`} className="entry-row">
       <div className="entry-date" style={{ background: cover.background, color: cover.text }}>
         <strong>{date?.getDate() ?? '–'}</strong>
         <span>{date?.toLocaleDateString(undefined, { month: 'short' }) ?? ''}</span>

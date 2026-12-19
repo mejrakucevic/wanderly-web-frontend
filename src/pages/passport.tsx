@@ -67,7 +67,7 @@ export function PassportPage() {
         )}
 
         {appear(
-          <Card style={{ padding: 0 }}>
+          <Card boxed style={{ padding: 0 }}>
             <WorldMap statuses={countries.statuses} interactive={false} height={240} />
           </Card>,
         )}
