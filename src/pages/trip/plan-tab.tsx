@@ -49,7 +49,7 @@ export function PlanTab({ trip, canEdit, state }: { trip: Trip; canEdit: boolean
         <PlanSection key={category.id} trip={trip} category={category} canEdit={canEdit} selected={selected}
           items={sorted.filter((a) => a.category === category.id)} onOpen={setEditing} />
       ))}
-      <Link to={`/trips/${trip.id}/ai${canEdit ? '' : '?mode=ask'}`} className="card ai-card">
+      <Link to={`/trips/${trip.id}/ai${canEdit ? '' : '?mode=ask'}`} className="link-row fade-in-up">
         <Icon name="auto_awesome" size={24} className="primary-text" />
         <span className="flex stack-xs">
           <span className="small-bold">{canEdit ? 'Plan with AI' : 'Ask the AI'}</span>
@@ -83,10 +83,10 @@ function PlanSection({ trip, category, items, canEdit, selected, onOpen }: {
         {canEdit ? <IconButton icon="add" label={`Add ${category.noun}`} small onClick={add} /> : null}
       </div>
       {items.length > 0 ? (
-        <Card style={{ gap: 0, paddingBlock: 8 }}>
-          {items.map((item) => (
-            <button key={item.id} type="button" className="list-row" onClick={() => onOpen({ category: category.id, item })}
-              style={item.id === selected ? { background: 'var(--accent)', borderRadius: 12 } : undefined}>
+        <div className="plan-list">
+          {items.map((item, index) => (
+            <button key={item.id} type="button" className={`list-row plan-row fade-in-up${item.id === selected ? ' selected' : ''}`}
+              style={{ animationDelay: `${Math.min(index, 8) * 50}ms` }} onClick={() => onOpen({ category: category.id, item })}>
               <div className="circle-icon"><Icon name={planItemSymbol(item)} size={20} /></div>
               <div className="flex">
                 <div className="list-title">{item.title}</div>
@@ -102,9 +102,9 @@ function PlanSection({ trip, category, items, canEdit, selected, onOpen }: {
               {item.cost != null ? <span className="small-bold">{formatMoney(item.cost, trip.currency)}</span> : null}
             </button>
           ))}
-        </Card>
+        </div>
       ) : canEdit ? (
-        <button type="button" className="empty-section" onClick={add}>No {category.title.toLowerCase()} yet · click to add</button>
+        <button type="button" className="empty-section" onClick={add}><Icon name="add" size={16} /> Add {category.noun}</button>
       ) : (
         <p className="small muted">No {category.title.toLowerCase()} yet.</p>
       )}

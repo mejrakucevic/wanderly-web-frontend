@@ -8,7 +8,7 @@ export function CapsuleCard({ tripId }: { tripId: string }) {
   const capsules = useApi<Capsule[]>(`/trips/${tripId}/capsules`);
   const { open, text } = capsuleSummary(capsules.data ?? []);
   return (
-    <Link to={`/trips/${tripId}/capsules`} className="card ai-card">
+    <Link to={`/trips/${tripId}/capsules`} className="link-row">
       <span className="circle-icon"><Icon name={open > 0 ? 'auto_awesome' : 'lock'} size={20} className={open > 0 ? 'gold-text' : undefined} /></span>
       <span className="flex stack-xs">
         <span className="small-bold">Time capsules</span>
