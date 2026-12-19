@@ -156,6 +156,10 @@ Ported from the app (`97f64f3`). The Plan tab ends with **Plan with AI** (viewer
 - **About you** on the Profile page sets the name, @username and bio shown there ("Wanderly traveler" without a name), with a link to your public profile.
 - **People** can be found only once they have posted.
 
+### Trip destination
+
+The **Destination** field of the trip form is a search: countries (from the built-in list, accents ignored, those starting with the text first) and cities and towns (`GET /api/places/search`, Enter searches at once with the backup search). The trip can only be saved with a destination picked from the list, e.g. "Lisbon, Portugal" or "Japan"; free text is refused with "Choose a city or country from the list." An existing trip's destination, or one suggested from the map, counts as picked.
+
 ### Trip cover and diary photos
 
 Photos are JPEG, PNG or WebP, at most 10 MB. Before uploading, the browser sizes them down (longer side at most 2048 px, as JPEG, which also drops EXIF data). They go into your own folder of the trip: `POST /api/storage/trip-photos?trip_id=…`.
