@@ -30,6 +30,10 @@ Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend's address, e
 
 The site is a single-page app, so the host must serve `index.html` for every path (`/trips/...`, `/invite/...`, `/share/...`).
 
+## Light and dark
+
+The site follows the computer's setting by default. **Profile → Appearance** switches between **Dark**, **Light** and **System**; the choice is saved in this browser (`localStorage` `wanderly.theme`). A small script in `index.html` applies it before the first paint, so there is no flash. Colors are CSS variables in `src/styles.css`: `:root` holds the dark palette and `html[data-theme="light"]` the light one; the story and the passport book stay dark in both. The maps re-read their colors when the theme changes.
+
 ## Navigation
 
 The main sections are **Map · Passport · Explore · Trips · Friends**, the same as in the app. On phones they are in a floating bar at the bottom; on wide screens they are in the top bar. A highlight slides to the selected one. The round avatar at the top left opens a small menu: your name and email, **Profile** and **Sign out**.

@@ -3,6 +3,7 @@ import { Card } from '../components/card';
 import { Alert, Button, Screen, SectionHeader, TextField } from '../components/ui';
 import { ProfilePhoto } from '../components/profile-photo';
 import { AboutYou } from '../components/about-you';
+import { Appearance } from '../components/appearance';
 import { api, download, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { tripPhase } from '../lib/format';
@@ -40,6 +41,7 @@ export function ProfilePage() {
       </Card>
       <ProfilePhoto />
       <AboutYou />
+      <Appearance />
       <div className="stats">
         {stats.map(({ label, value }) => (
           <div key={label} className="stat"><strong>{value}</strong><span className="small">{label}</span></div>

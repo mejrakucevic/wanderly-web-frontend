@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#1D1326" />
+    <script>
+      // Dark, light or the computer's setting (see src/lib/theme.ts), set before the first paint.
+      (function () {
+        var choice = null;
+        try { choice = localStorage.getItem('wanderly.theme'); } catch (e) {}
+        var light = choice === 'light' || (choice !== 'dark' && window.matchMedia('(prefers-color-scheme: light)').matches);
+        document.documentElement.dataset.theme = light ? 'light' : 'dark';
+      })();
+    </script>
     <!-- Material Symbols, only the icons the site uses (keep this list sorted; add new icon names here). -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
