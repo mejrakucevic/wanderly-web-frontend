@@ -32,7 +32,7 @@ The site is a single-page app, so the host must serve `index.html` for every pat
 
 ## Navigation
 
-The main sections are **Map · Passport · Explore · Trips · Friends**, the same as in the app. On phones they are in a floating bar at the bottom; on wide screens they are in the top bar. A highlight slides to the selected one. **Profile** opens from the round avatar at the top left.
+The main sections are **Map · Passport · Explore · Trips · Friends**, the same as in the app. On phones they are in a floating bar at the bottom; on wide screens they are in the top bar. A highlight slides to the selected one. The round avatar at the top left opens a small menu: your name and email, **Profile** and **Sign out**.
 
 Motion is calm and short: panels fade up in about 220 ms, and list cards appear one after another (60 ms apart). With the system setting "reduce motion", nothing moves.
 
