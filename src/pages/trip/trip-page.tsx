@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { TripFormSheet } from '../../components/trip-form';
 import { TripCover } from '../../components/trip-cover';
-import { Card } from '../../components/card';
 import { Alert, DataStatus, EmptyState, Icon, IconButton, ProgressBar, Screen, Segmented } from '../../components/ui';
 import { useAuth } from '../../lib/auth';
-import { daysBetween, formatDateRange, formatMoney, spentIn, tripCountdown } from '../../lib/format';
+import { daysBetween, formatDateRange, formatMoney, spentIn, todayISO, tripCountdown, tripPhase } from '../../lib/format';
 import { useApi } from '../../lib/hooks';
 import type { Activity, DiaryEntry, Expense, Member, Trip } from '../../lib/types';
 import { CoverButton } from './cover-button';
@@ -62,25 +61,37 @@ export function TripPage() {
       eyebrow={t.destination}
       title={t.title}
       action={t.role === 'owner' ? <IconButton icon="edit" label="Edit trip" onClick={() => setEditing(true)} /> : <span className="pill">{t.role}</span>}>
-      <TripCover id={t.id} destination={t.destination} height={190} label={tripCountdown(t)} coverUrl={t.cover_url} destinationPhoto credit>
+      <TripCover id={t.id} destination={t.destination} height={190} label={tripCountdown(t)} coverUrl={t.cover_url} destinationPhoto>
         {t.role === 'owner' ? <CoverButton trip={t} onChanged={trip.setData} onError={setCoverError} /> : null}
       </TripCover>
       <Alert error>{coverError}</Alert>
+      {t.start_date <= todayISO() ? (
+        <Link to={`/trips/${t.id}/story`} className="link-row fade-in-up">
+          <span className="circle-icon"><Icon name="movie" size={20} className="gold-text" /></span>
+          <span className="flex stack-xs">
+            <span className="small-bold">{tripPhase(t) === 'past' ? 'Relive this trip' : 'Your story so far'}</span>
+            <span className="small muted">Your route, best moments and a picture to share.</span>
+          </span>
+          <Icon name="chevron_right" size={20} className="muted" />
+        </Link>
+      ) : null}
 
-      <div className="facts">
-        <Fact icon="calendar_today" label={formatDateRange(t.start_date, t.end_date)} detail={`${days} day${days === 1 ? '' : 's'}`} />
-        <Fact icon="account_balance_wallet" label={formatMoney(t.budget, t.currency)} detail="Budget" />
+      <div className="trip-meta fade-in-up">
+        <span><Icon name="calendar_today" size={18} />{formatDateRange(t.start_date, t.end_date)} · {days} day{days === 1 ? '' : 's'}</span>
+        <span><Icon name="account_balance_wallet" size={18} />{formatMoney(t.budget, t.currency)} budget</span>
       </div>
       {t.description ? <p className="muted pre-wrap">{t.description}</p> : null}
 
       <BudgetCard trip={t} planned={planned} spent={spent} />
 
-      <Segmented segments={TABS} value={tab} onChange={(value) => setParams(value === 'plan' ? {} : { tab: value }, { replace: true })} />
+      <Segmented variant="underline" segments={TABS} value={tab} onChange={(value) => setParams(value === 'plan' ? {} : { tab: value }, { replace: true })} />
+      <div key={tab} className="tab-panel fade-in">
       {tab === 'plan' ? <PlanTab trip={t} canEdit={canEdit} state={activities} /> : null}
       {tab === 'expenses' ? <ExpensesTab trip={t} canEdit={canEdit} me={user!.id} state={expenses} members={members.data ?? []} /> : null}
       {tab === 'lists' ? <ListsTab trip={t} me={user!.id} members={members.data ?? []} /> : null}
       {tab === 'diary' ? <DiaryTab trip={t} me={user!.id} state={entries} members={members.data ?? []} /> : null}
       {tab === 'people' ? <PeopleTab trip={t} me={user!.id} state={members} onLeft={() => navigate('/trips')} /> : null}
+      </div>
 
       {editing ? (
         <TripFormSheet trip={t} onClose={() => setEditing(false)}
@@ -91,22 +102,12 @@ export function TripPage() {
   );
 }
 
-function Fact({ icon, label, detail }: { icon: string; label: string; detail: string }) {
-  return (
-    <div className="fact">
-      <Icon name={icon} size={20} />
-      <span className="small-bold">{label}</span>
-      <span className="small muted">{detail}</span>
-    </div>
-  );
-}
-
 function BudgetCard({ trip, planned, spent }: { trip: Trip; planned: number; spent: number }) {
   const total = planned + spent;
   const ratio = trip.budget > 0 ? total / trip.budget : 0;
   const remaining = trip.budget - total;
   return (
-    <Card>
+    <div className="budget-line fade-in-up">
       <div className="between">
         <span className="small-bold">
           Planned {formatMoney(planned, trip.currency)}{spent > 0 ? ` · Spent ${formatMoney(spent, trip.currency)}` : ''}
@@ -116,6 +117,6 @@ function BudgetCard({ trip, planned, spent }: { trip: Trip; planned: number; spe
         </span>
       </div>
       <ProgressBar value={ratio} label={`${Math.round(ratio * 100)} percent of budget used`} />
-    </Card>
+    </div>
   );
 }

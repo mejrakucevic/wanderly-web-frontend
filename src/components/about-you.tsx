@@ -19,6 +19,7 @@ function AboutYouForm({ profile }: { profile: Profile | null }) {
   const [name, setName] = useState(profile?.full_name ?? '');
   const [username, setUsername] = useState(profile?.username ?? '');
   const [bio, setBio] = useState(profile?.bio ?? '');
+  const [isPrivate, setPrivate] = useState(Boolean(profile?.private));
   const [errors, setErrors] = useState<Record<string, string | undefined>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
@@ -31,7 +32,7 @@ function AboutYouForm({ profile }: { profile: Profile | null }) {
     setBusy(true);
     setMessage(null);
     try {
-      const saved = await api<Profile>('/profile', { method: 'PATCH', body: { full_name: name.trim() || null, username: handle || null, bio: bio.trim() || null } });
+      const saved = await api<Profile>('/profile', { method: 'PATCH', body: { full_name: name.trim() || null, username: handle || null, bio: bio.trim() || null, private: isPrivate } });
       setProfile(saved);
       setMessage({ text: 'Saved.', error: false });
     } catch (cause) {
@@ -51,6 +52,10 @@ function AboutYouForm({ profile }: { profile: Profile | null }) {
         <TextField label="Name" placeholder="Ana Putnica" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} maxLength={150} />
         <TextField label="Username" placeholder="ana_travels" hint="Optional · people can find you by it" value={username} onChange={(e) => setUsername(e.target.value)} error={errors.username} maxLength={31} />
         <TextArea label="Bio" placeholder="Where you love to go, how you travel…" value={bio} onChange={(e) => setBio(e.target.value)} error={errors.bio} maxLength={2000} />
+        <label className="check">
+          <input type="checkbox" checked={isPrivate} onChange={(e) => setPrivate(e.target.checked)} />
+          <span className="stack-xs"><span className="small-bold">Private profile</span><span className="small muted">Only friends see your bio, trips, passport and posts on your profile. Others see your name and photo.</span></span>
+        </label>
         {message ? <Alert error={message.error}>{message.text}</Alert> : null}
         <div className="row-sm wrap">
           <Button type="submit" loading={busy}>Save</Button>

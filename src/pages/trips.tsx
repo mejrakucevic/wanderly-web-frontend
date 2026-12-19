@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { TripCard } from '../components/cards';
 import { TripFormSheet } from '../components/trip-form';
 import { TripsSwitch } from '../components/trips-switch';
@@ -20,7 +20,9 @@ export function TripsPage() {
   const { data, error, loading, reload } = useApi<Trip[]>('/trips?limit=100');
   const [filter, setFilter] = useState<Filter>('upcoming');
   const [query, setQuery] = useState('');
-  const [creating, setCreating] = useState(false);
+  // ?new=1 opens the new-trip form (e.g. from Friends → Feed, "Plan a trip to start posting").
+  const [params] = useSearchParams();
+  const [creating, setCreating] = useState(params.get('new') === '1');
   const trips = data ?? [];
 
   const search = query.trim().toLowerCase();

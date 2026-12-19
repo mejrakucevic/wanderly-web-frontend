@@ -1,5 +1,6 @@
 import { Navigate, Outlet, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 import { MainNav } from './components/main-nav';
+import { Toaster } from './components/toaster';
 import { Spinner } from './components/ui';
 import { ProfileAvatar } from './components/user-avatar';
 import { useAuth } from './lib/auth';
@@ -10,6 +11,9 @@ import { ExploreCountryPage } from './pages/explore-country';
 import { ExplorePlacePage } from './pages/explore-place';
 import { FriendsPage } from './pages/friends';
 import { PersonPage } from './pages/person';
+import { TripAiPage } from './pages/trip-ai';
+import { CapsulesPage } from './pages/capsules';
+import { StoryPage } from './pages/story';
 import { InvitePage } from './pages/invite';
 import { MapPage } from './pages/map';
 import { PassportPage } from './pages/passport';
@@ -39,6 +43,7 @@ function SignedIn() {
         <MainNav />
       </header>
       <Outlet />
+      <Toaster />
     </div>
   );
 }
@@ -58,6 +63,9 @@ export function App() {
         <Route path="/friends" element={<FriendsPage />} />
         <Route path="/people/:id" element={<PersonPage />} />
         <Route path="/trips/:id" element={<TripPage />} />
+        <Route path="/trips/:id/ai" element={<TripAiPage />} />
+        <Route path="/trips/:id/capsules" element={<CapsulesPage />} />
+        <Route path="/trips/:id/story" element={<StoryPage />} />
         <Route path="/diary" element={<Navigate to="/trips?view=diary" replace />} />
         <Route path="/diary/:id" element={<EntryPage />} />
         <Route path="/profile" element={<ProfilePage />} />

@@ -2,6 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import L from 'leaflet';
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../lib/theme';
 import { Spinner } from './ui';
 
 /**
@@ -144,7 +145,8 @@ export function WorldMap({ statuses, selected = null, onSelect, interactive = tr
   }, [interactive]);
 
   // Redraw the city dots when my cities change.
-  const dotKey = dots.map((d) => `${d.id}:${d.status}`).join('|');
+  const { resolved: theme } = useTheme(); // colors come from CSS variables, so redraw when the theme changes
+  const dotKey = `${theme}|${dots.map((d) => `${d.id}:${d.status}`).join('|')}`;
   useEffect(() => {
     const group = dotLayer.current;
     if (!group) return;
@@ -165,7 +167,7 @@ export function WorldMap({ statuses, selected = null, onSelect, interactive = tr
   }, [dotKey, ready, interactive]);
 
   // Recolor when statuses or the selection change.
-  const key = `${JSON.stringify(statuses)}|${selected}`;
+  const key = `${JSON.stringify(statuses)}|${selected}|${theme}`;
   useEffect(() => {
     layer.current?.setStyle((feature) => style(feature as CountryFeature));
   }, [key, ready]);

@@ -27,8 +27,6 @@ type Props = {
   coverUrl?: string | null;
   /** Without a cover photo, show a photo of the destination (city, else capital) from Wikipedia. */
   destinationPhoto?: boolean;
-  /** Show the "Photo: Wikipedia" credit for that photo (not inside links such as trip cards). */
-  credit?: boolean;
   /** Drawn on top, e.g. the owner's "change cover" button. */
   children?: ReactNode;
 };
@@ -37,7 +35,7 @@ type Props = {
  * The trip's cover photo under a light shade. Without one: a photo of the destination when
  * `destinationPhoto` is set and one is found, else a colored cover with circles.
  */
-export function TripCover({ id, destination, height = 120, label, coverUrl, destinationPhoto = false, credit = false, children }: Props) {
+export function TripCover({ id, destination, height = 120, label, coverUrl, destinationPhoto = false, children }: Props) {
   const cover = coverFor(id);
   const own = fileUrl(coverUrl);
   const fallback = useDefaultCover(destination, !destinationPhoto || Boolean(own));
@@ -60,9 +58,6 @@ export function TripCover({ id, destination, height = 120, label, coverUrl, dest
       )}
       <div className="where" aria-hidden="true"><Icon name="location_on" size={18} /><span className="clamp-1">{destination}</span></div>
       {label ? <span className="badge" aria-hidden="true">{label}</span> : null}
-      {credit && photo && !own && fallback?.url ? (
-        <a className="cover-credit" href={fallback.url} target="_blank" rel="noreferrer" title={`${fallback.title} on Wikipedia`}>Photo: Wikipedia</a>
-      ) : null}
       {children}
     </div>
   );

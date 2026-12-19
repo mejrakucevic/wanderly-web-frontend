@@ -87,7 +87,12 @@ export type DiaryEntry = {
 
 /** What others see of a person in the feed (never their email). */
 export type PersonSummary = { id: string; name: string; username: string | null; avatar_url: string | null };
-export type Person = PersonSummary & { bio: string | null; posts: number };
+/** GET /api/people/:id. With limited (private, not friends) bio, posts, countries and trips_completed are null. */
+export type Person = PersonSummary & {
+  private: boolean; limited: boolean; relationship: 'self' | 'friends' | 'request_sent' | 'request_received' | 'none'; request_id: string | null;
+  bio: string | null; posts: number | null; countries: string[] | null; trips_completed: number | null;
+};
+export type PersonFound = PersonSummary & { posts: number };
 export type FeedPost = {
   id: string; title: string; content: string; entry_date: string; place: Place | null; posted_at: string; mine: boolean;
   author: PersonSummary; photos: { id: string; url: string | null }[];

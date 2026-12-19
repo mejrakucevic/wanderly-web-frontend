@@ -3,6 +3,7 @@ import { Card } from '../components/card';
 import { Alert, Button, Screen, SectionHeader, TextField } from '../components/ui';
 import { ProfilePhoto } from '../components/profile-photo';
 import { AboutYou } from '../components/about-you';
+import { Appearance } from '../components/appearance';
 import { api, download, errorMessage } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { tripPhase } from '../lib/format';
@@ -40,6 +41,7 @@ export function ProfilePage() {
       </Card>
       <ProfilePhoto />
       <AboutYou />
+      <Appearance />
       <div className="stats">
         {stats.map(({ label, value }) => (
           <div key={label} className="stat"><strong>{value}</strong><span className="small">{label}</span></div>
@@ -89,7 +91,7 @@ function ChangePassword() {
   return (
     <section className="stack">
       <SectionHeader title="Password" />
-      <form className="card" style={{ gap: 16 }} onSubmit={submit} noValidate>
+      <form className="panel" style={{ gap: 16 }} onSubmit={submit} noValidate>
         <TextField label="Current password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
         <TextField label="New password" type="password" autoComplete="new-password" placeholder="At least 8 characters" value={next} onChange={(e) => setNext(e.target.value)} />
         {message ? <Alert error={message.error}>{message.text}</Alert> : null}

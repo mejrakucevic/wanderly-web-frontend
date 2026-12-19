@@ -35,3 +35,15 @@ describe('countries', () => {
     expect(progress.reduce((sum, c) => sum + c.visited, 0)).toBe(3);
   });
 });
+
+describe('destination search', async () => {
+  const { fold, matchingCountries } = await import('../components/destination-field');
+  it('ignores accents and case', () => {
+    expect(fold('Zürich ')).toBe('zurich');
+  });
+  it('puts countries that start with the text first', () => {
+    expect(matchingCountries('ger')[0].label).toBe('Germany');
+    expect(matchingCountries('land').map((c) => c.label)).toContain('Finland');
+    expect(matchingCountries('b')).toEqual([]);
+  });
+});

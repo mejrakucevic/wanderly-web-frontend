@@ -13,7 +13,7 @@ export function PostCard({ post, showAuthor = true }: { post: FeedPost; showAuth
   const [open, setOpen] = useState(false);
   const long = post.content.length > LONG;
   return (
-    <article className="card post-card">
+    <article className="post-card">
       {showAuthor ? (
         <Link to={`/people/${post.author.id}`} className="post-author">
           <PersonAvatar name={post.author.name} url={post.author.avatar_url} />

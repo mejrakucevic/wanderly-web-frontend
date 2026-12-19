@@ -3,6 +3,7 @@ import { api, ApiError, errorMessage } from '../lib/api';
 import { addDaysISO } from '../lib/dates';
 import { todayISO } from '../lib/format';
 import type { Trip } from '../lib/types';
+import { DestinationField } from './destination-field';
 import { Alert, Button, Sheet, TextArea, TextField } from './ui';
 
 type Props = {
@@ -15,6 +16,8 @@ type Props = {
 export function TripFormSheet({ trip, onClose, onSaved, onDeleted, destination: suggested }: Props) {
   const [title, setTitle] = useState(trip?.title ?? '');
   const [destination, setDestination] = useState(trip?.destination ?? suggested ?? '');
+  // Picked from the list (an existing trip's or a suggested destination counts as picked).
+  const [picked, setPicked] = useState(Boolean(trip?.destination ?? suggested));
   const [start, setStart] = useState(trip?.start_date ?? addDaysISO(todayISO(), 30));
   const [end, setEnd] = useState(trip?.end_date ?? addDaysISO(todayISO(), 36));
   const [budget, setBudget] = useState(trip ? String(trip.budget) : '');
@@ -30,6 +33,7 @@ export function TripFormSheet({ trip, onClose, onSaved, onDeleted, destination: 
     const next: Record<string, string> = {};
     if (!title.trim()) next.title = 'Give your trip a name.';
     if (!destination.trim()) next.destination = 'Where are you going?';
+    else if (!picked) next.destination = 'Choose a city or country from the list.';
     if (!start) next.start_date = 'Choose a start date.';
     if (!end) next.end_date = 'Choose an end date.';
     else if (start && end < start) next.end_date = 'The trip can’t end before it starts.';
@@ -71,7 +75,7 @@ export function TripFormSheet({ trip, onClose, onSaved, onDeleted, destination: 
     <Sheet title={trip ? 'Edit trip' : 'Plan a new trip'} onClose={onClose}>
       <form className="stack" onSubmit={save} noValidate>
         <TextField label="Trip name" placeholder="Summer in Portugal" value={title} onChange={(e) => setTitle(e.target.value)} error={errors.title} maxLength={150} />
-        <TextField label="Destination" placeholder="Lisbon, Portugal" value={destination} onChange={(e) => setDestination(e.target.value)} error={errors.destination} maxLength={200} />
+        <DestinationField value={destination} picked={picked} error={errors.destination} onChange={(next, chosen) => { setDestination(next); setPicked(chosen); }} />
         <div className="grid-2">
           <TextField label="Start date" type="date" value={start} onChange={(e) => setStart(e.target.value)} error={errors.start_date} />
           <TextField label="End date" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} error={errors.end_date} />

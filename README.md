@@ -30,9 +30,19 @@ Copy `.env.example` to `.env` and set `VITE_API_URL` to the backend's address, e
 
 The site is a single-page app, so the host must serve `index.html` for every path (`/trips/...`, `/invite/...`, `/share/...`).
 
+## Light and dark
+
+The site follows the computer's setting by default. **Profile → Appearance** switches between **Dark**, **Light** and **System**; the choice is saved in this browser (`localStorage` `wanderly.theme`). A small script in `index.html` applies it before the first paint, so there is no flash. Colors are CSS variables in `src/styles.css`: `:root` holds the dark palette and `html[data-theme="light"]` the light one; the story and the passport book stay dark in both. The maps re-read their colors when the theme changes.
+
+## Page look
+
+The whole site uses few boxes. `<Card>` is a **panel**: a section on the page with a thin line above it, no box; `<Card boxed>` keeps the rounded surface where one helps (a hint, the passport map). Trips are pictures with the text below, diary entries and people are rows, feed posts and capsules are separated by lines, and the profile's numbers stand on their own.
+
+The trip page also uses few boxes: dates and budget are one line with icons, the budget is a thin bar, **Relive this trip** and **Plan with AI** are plain rows, the tabs are underlined with a sliding line, and plan items are rows without cards (empty sections just offer "+ Add …"). Motion is calm: the cover photo settles in, the budget bar fills, items fade in one after another, rows highlight on hover; all of it is off with "reduce motion". In the light theme the street map is shown in its own colors.
+
 ## Navigation
 
-The main sections are **Map · Passport · Explore · Trips · Friends**, the same as in the app. On phones they are in a floating bar at the bottom; on wide screens they are in the top bar. A highlight slides to the selected one. **Profile** opens from the round avatar at the top left.
+The main sections are **Map · Passport · Explore · Trips · Friends**, the same as in the app. On phones they are in a floating bar at the bottom; on wide screens they are in the top bar. A highlight slides to the selected one. The round avatar at the top left opens a small menu: your name and email, **Profile** and **Sign out**.
 
 Motion is calm and short: panels fade up in about 220 ms, and list cards appear one after another (60 ms apart). With the system setting "reduce motion", nothing moves.
 
@@ -50,6 +60,9 @@ Motion is calm and short: panels fade up in about 220 ms, and list cards appear 
 | `/friends` | **Feed**: diary entries other travelers posted, newest first, with photos ("Show older posts" loads more). **People** (`?view=people`): find people who have posted, by name or @username |
 | `/people/:id` | Someone's public profile: photo, name, @username, bio and their posts |
 | `/trips/:id` | A trip: cover photo (the owner can add or change it), dates, budget bar, and five tabs (below) |
+| `/trips/:id/ai` | AI assistant for a trip: **Plan my trip** (owner and editors) and **Ask** (`?mode=ask`, everyone in the trip) |
+| `/trips/:id/capsules` | A trip's time capsules: seal a message for later, add yours, break the seal on the day |
+| `/trips/:id/story` | "Relive this trip": the trip as full-screen pages, ending with a picture to share or download |
 | `/diary/:id` | One diary entry: photo gallery, text, and its place on a map (`/diary` opens the Diary segment of Trips) |
 | `/profile` | Account, profile photo, stats, change password, download my data, delete account |
 | `/invite/:token` | Join a trip from an invite link |
@@ -106,6 +119,53 @@ What you see depends on your role. Viewers get read-only forms, and only the own
 
 On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at most 5 MB). The browser crops it to a centred square (at most 512 px, as JPEG, which also drops the photo's EXIF data) and uploads it to your private folder (`POST /api/storage/avatars`). Then it is set with `PATCH /api/profile`, and the server deletes the old file. The photo appears in the top-left avatar and on the passport data page. The API sends it as a short-lived signed link, `avatar_url`.
 
+### Smaller changes from the app (`fc5f4e1`, `e39311f`)
+
+- **Plan items:** the name is optional. Left empty, it becomes the chosen icon ("Train"), else the place, else the section ("Transport"); the icon is optional too (click it again to clear it).
+- **Lists tab:** "Add an item" first, with the Essentials checklist right below it. The list is saved on the first tick or added item (shared for the owner and editors, private for viewers). Items are grouped Documents, Clothes, Toiletries, Health, Electronics, Gear, Other, To do; each list shows "X of Y packed" with a progress bar and "All packed. Have a great trip! ✈️". The ⋯ menu has "Add ready-made items…", "Untick everything", "Start a private list" and "Delete list"; ✎ on an item changes or removes it.
+- **People tab:** one **Invite friends** button (a group link for 7 days: "They can plan with me" / "They can only look", then Web Share or copy). The owner clicks a person to change their role or remove them. Open invite links and public links are under **More sharing options**.
+- **Feed:** Friends → Feed starts with "Share a moment from your travels" and a **Post** button (also ✎ in the top bar), which opens the diary form as a post and returns to the feed. The diary form's **Who can see it** lists Wanderly feed / My trip / Share links / Only me, each explained. Your own entries have **Post to the Wanderly feed**.
+- **Diary photos:** if photos fail after the entry was saved, the form closes and a message says so (saving again could make a second entry).
+- **Trip covers:** no "Photo: Wikipedia" caption.
+- **Calm animations:** buttons and cards press in slightly, segmented controls slide, trip tabs fade, list items fade in and out. All are off with "reduce motion".
+
+### Trip story ("Relive this trip")
+
+Ported from the app (`69a1cfb`), using only data the site already has. Once a trip has started, its page shows **Relive this trip** (when it is over) or **Your story so far**.
+
+- **Pages:** cover (the trip photo or default cover, "THE STORY OF", title, place and dates) → **route** (only with 2+ places: the places of plan items and diary entries in date and time order, the same place within 50 m counted once, drawn as an SVG line over time, with the straight-line km "from X to Y") → **the trip in numbers** (days, places, plans done, memories, counting up) → up to **5 diary entries** (those with photos first, then by date; the photo as background) → the **passport stamp** of the country most places are in → a **share card**.
+- **Only what has happened:** plans and entries after today are left out.
+- **Moving through:** click or tap (the left 28% goes back), swipe, or the arrow keys; Escape or ✕ closes. Progress bars at the top.
+- **Share card:** cover, route, title, place, dates and two numbers plus km; never diary text, costs or other people's names. **Download picture** saves it as a 1080 × 1728 PNG drawn on a canvas; **Share picture** (Web Share) appears where the browser can share files.
+- The logic is in `src/lib/story.ts`, tested in `story.test.ts` (ported from the app's tests). Motion is off with "reduce motion".
+
+### Time capsules
+
+Ported from the app (`69a1cfb`). The trip's Diary tab has a **Time capsules** card ("Seal a message for your future selves", "2 sealed, waiting for their day" or "1 open and ready to read"), which opens `/trips/:id/capsules`.
+
+- **Sealed** capsules show a lock, the countdown and date ("Opens in 12 months · Dec 12, 2027"), who added something, and **Add my message** if you haven't yet. Nobody can read them before the day, not even the author: the API never sends sealed messages or photos.
+- **Open** capsules show a glowing seal and **Break the seal**, which reveals the messages one after another.
+- **The form** has the message ("What made you laugh today? What do you hope is different by then?"), a photo, an optional name (default "To our future selves") and the opening day: In 6 months / In a year / Trip anniversary (only while still ahead) / In 5 years, or any day from tomorrow up to 10 years.
+- **⋯ menu:** "Take my message out" (while sealed) and "Delete capsule" (whoever started it, or the trip owner).
+- Animations are off with "reduce motion".
+
+### AI trip planner and assistant
+
+Ported from the app (`97f64f3`). The Plan tab ends with **Plan with AI** (viewers: **Ask the AI**), which opens `/trips/:id/ai`.
+
+- **Plan my trip:** optional wishes ("Museums, cheap food, a day trip to the coast…"), then **Suggest a plan**. Every suggestion starts selected; click to (un)select, then **Add N to plan**, which saves them through the normal plan endpoint. Editors and the owner land here.
+- **Ask:** a chat about the trip with starter questions. Editors and the owner also get proposals, added one at a time. The conversation stays in this browser tab (`sessionStorage`, the last 20 messages); the server stores nothing. **New chat** clears it.
+- **Waiting:** the site waits up to 90 seconds and shows "Planning your trip… 12 s" (after 15 s: "This can take up to a minute.").
+- The page always shows: "Uses Google Gemini. Your trip details (destination, dates, budget, plan) are sent to Google, never your email or friends’ names. AI can be wrong: check prices and opening hours."
+- Needs `GEMINI_API_KEY` on the backend; without it the page shows the backend's message.
+
+### Friends and private profiles
+
+- **Add friend** is next to everyone in a trip's People tab (and on profiles): it sends a request, which the other person accepts or declines. The button shows **Requested** (click to cancel), **Accept / Decline**, or **Friends** (click to unfriend).
+- Clicking a person in the People tab opens their profile (`/people/:id`): photo, name, friend button, and, unless the profile is private and you aren't friends, their bio, countries visited (flags), completed trips and posts. A private profile shows "This profile is private. Add … as a friend to see their trips, passport and posts."
+- **Friends → Friends** (`/friends?view=friends`) lists requests you got (Accept / Decline), your friends, and requests you sent. The segment shows how many requests are waiting.
+- **Private profile** is a switch in **About you** on the Profile page (public by default).
+
 ### Feed and people (website only for now)
 
 - **Posting:** in the diary entry form, when "Who can read it" is **Public**, tick **Post to the Wanderly feed**. Entries that were already Public (for share links) are not posted by themselves. Untick it, or make the entry less than Public, to take it off. The entry page shows "In the Wanderly feed".
@@ -113,11 +173,15 @@ On the profile page you can add, change or remove a photo (JPEG, PNG or WebP, at
 - **About you** on the Profile page sets the name, @username and bio shown there ("Wanderly traveler" without a name), with a link to your public profile.
 - **People** can be found only once they have posted.
 
+### Trip destination
+
+The **Destination** field of the trip form is a search: countries (from the built-in list, accents ignored, those starting with the text first) and cities and towns (`GET /api/places/search`, Enter searches at once with the backup search). The trip can only be saved with a destination picked from the list, e.g. "Lisbon, Portugal" or "Japan"; free text is refused with "Choose a city or country from the list." An existing trip's destination, or one suggested from the map, counts as picked.
+
 ### Trip cover and diary photos
 
 Photos are JPEG, PNG or WebP, at most 10 MB. Before uploading, the browser sizes them down (longer side at most 2048 px, as JPEG, which also drops EXIF data). They go into your own folder of the trip: `POST /api/storage/trip-photos?trip_id=…`.
 
-- **Default cover:** until the owner adds a cover, the trip page and trip cards show a photo of the destination from Wikipedia: the city (e.g. Lisbon for "Lisbon, Portugal"), else the capital of its country (Tokyo for "Japan"), never a flag. It comes from `GET /api/explore/cover`, is fetched once per destination per visit, and the trip page credits it ("Photo: Wikipedia"). When nothing is found, the colored cover stays.
+- **Default cover:** until the owner adds a cover, the trip page and trip cards show a photo of the destination from Wikipedia: the city (e.g. Lisbon for "Lisbon, Portugal"), else the capital of its country (Tokyo for "Japan"), never a flag. It comes from `GET /api/explore/cover`, is fetched once per destination per visit. When nothing is found, the colored cover stays.
 - **Cover:** only the trip owner sees **Add cover photo / Change cover** on the trip page. The photo is uploaded, then set with `PATCH /api/trips/:id { cover_image_path }`; the server deletes the old cover. The trip page and the trip cards show it under a dark shade so the text stays readable. Trips without a cover keep their colored cover, and so does a cover whose link fails to load.
 - **Diary photos:** the entry form has a **Photos · N of 10** row with thumbnails (each with a remove button) and **Add photos**. New photos are uploaded only when you save, and photos you took out are deleted then (`DELETE /api/diary-entries/:id/photos/:photoId`, which also deletes the file). If a photo fails, the entry is still saved and **Save** tries the rest again.
 - **Gallery:** the entry page shows the photos one at a time; swipe or scroll sideways, or use the arrows, and click a photo to open it full size. The author sees **Add photos** on an entry without photos. Smooth scrolling is turned off with "reduce motion".
